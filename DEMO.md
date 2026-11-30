@@ -1,10 +1,10 @@
 # AL demo script
 
-Demo Day: Monday, November 30. Present in Demo mode (`npm run dev` or the GitHub Pages link) as **Maya**. Everything on screen is made-up demo data.
+Demo Day: Monday, November 30. Present in Demo mode from a laptop with `npm run dev` as **Maya**. There is no GitHub Pages link: Pages is off for this repo. Everything on screen is made-up demo data.
 
 ## Before you start
 
-1. Open the link in a fresh browser window (a private window works).
+1. `git checkout v1.0-demo`, `npm install`, `npm run dev`. Open the address it prints in a fresh browser window (a private window works).
 2. If AL opens on Home instead of "Pick a demo student", go to **Profile**, scroll to **Demo**, tap **Reset demo data**, then **Yes, reset the demo**.
 
 ## The demo path (7 steps)
