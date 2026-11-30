@@ -4,6 +4,18 @@ export const SOURCE_EVENT_URL = "https://ua.campuslabs.com/engage/event/";
 export const CALENDAR_URL = "https://calendar.ua.edu";
 export const EVENT_DAYS = 14;
 const ONLINE = /\b(online|virtual|zoom|teams|webinar)\b/i;
+const ABOUT_MAX = 160;
+const THIN = 20; // shorter than this says nothing ("TBA", "See flyer"), so show where it came from instead (#218)
+
+/** Plain, short text from a feed's description (The SOURCE sends HTML). Empty when it is too thin to help. */
+export function aboutText(raw) {
+  const s = String(raw ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  if (s.length < THIN) return "";
+  return s.length > ABOUT_MAX ? `${s.slice(0, ABOUT_MAX).replace(/\s+\S*$/, "")}...` : s;
+}
+
+/** Where an event came from, for the "From UA's calendar. See details" line. */
+export const SOURCE_NAMES = { calendar: "UA's calendar", "the-source": "The SOURCE", demo: "demo data" };
 
 /** The SOURCE: approved, public student org events. */
 export function fromSourceEvents(rows) {
@@ -21,6 +33,7 @@ export function fromSourceEvents(rows) {
         host: String(r.organizationName || "").trim(),
         url: SOURCE_EVENT_URL + encodeURIComponent(r.id),
         source: "the-source",
+        about: aboutText(r.description),
         text: [r.name, r.organizationName, r.theme, ...(r.categoryNames || [])].join(" "),
       };
     });
@@ -49,6 +62,7 @@ export function fromCalendarEvents(rows, now = new Date()) {
       host: r.departments?.[0]?.name || "",
       url: /^https:\/\//i.test(r.localist_url || "") ? r.localist_url : null,
       source: "calendar",
+      about: aboutText(r.description_text),
       // UA's calendar gives the venue's coordinates, which pin more exactly than matching the building name.
       geo: !online && r.geo?.latitude && r.geo?.longitude ? { lat: Number(r.geo.latitude), lon: Number(r.geo.longitude) } : null,
       text: [r.title, ...topics, ...(r.tags || []), ...(r.keywords || [])].join(" "),

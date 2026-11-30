@@ -9,6 +9,7 @@ import { getCourseLabel } from "./courseLabel.js";
 import { eventsByDay, tagEvents } from "./calendarEvents.js";
 import { eventTime } from "../campus/campusEvents.js";
 import { useCampusEvents } from "../campus/useCampusEvents.js";
+import { EventAbout } from "../campus/EventAbout.jsx";
 import { mapLink } from "../map/locations.js";
 import { dayKey, groupByDay, monthGrid, rangeFor, shiftWeek, weekDays, weekStart } from "./calendarWeek.js";
 
@@ -33,6 +34,7 @@ function EventLine({ e }) {
       <span className="t-small t-faint">{eventTime(e.start)}</span>
       {link?.href ? <TextLink href={link.href} className="cal-event-title">{e.title}</TextLink> : <span className="cal-event-title">{e.title}</span>}
       <span className="t-small t-muted">{[e.where, e.host].filter(Boolean).join(" · ")}</span>
+      <EventAbout e={e} withLink />
       {e.why ? (
         <span className="cal-event-why">
           <Pill tone="good" tiny>For you</Pill>

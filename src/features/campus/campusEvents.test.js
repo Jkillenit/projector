@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fromCalendarEvents, fromSourceEvents, groupByDay, mergeEvents } from "./campusEvents.js";
+import { aboutText, fromCalendarEvents, fromSourceEvents, groupByDay, mergeEvents } from "./campusEvents.js";
 
 const NOW = new Date("2026-11-04T18:00:00Z");
 
@@ -31,6 +31,25 @@ const calendarRow = {
   geo: { latitude: "33.211057", longitude: "-87.54923" },
   event_instances: [{ event_instance: { start: "2026-11-05T07:30:00-06:00", end: "2026-11-05T13:00:00-06:00" } }],
 };
+
+describe("aboutText (#218)", () => {
+  it("strips HTML and keeps a real description", () => {
+    expect(aboutText("<p>Throw a pie at a hockey player&nbsp;for charity.</p>")).toBe("Throw a pie at a hockey player for charity.");
+  });
+  it("is empty when the description is missing or too thin", () => {
+    expect(aboutText(undefined)).toBe("");
+    expect(aboutText("<p>TBA</p>")).toBe("");
+  });
+  it("cuts long text at a word", () => {
+    const s = aboutText("word ".repeat(60));
+    expect(s.length).toBeLessThanOrEqual(163);
+    expect(s.endsWith("word...")).toBe(true);
+  });
+  it("is filled from both feeds", () => {
+    expect(fromSourceEvents([{ ...sourceRow, description: "<p>Throw a pie at a hockey player for charity.</p>" }])[0].about).toMatch(/^Throw a pie/);
+    expect(fromCalendarEvents([{ ...calendarRow, description_text: "" }], NOW)[0].about).toBe("");
+  });
+});
 
 describe("campus events", () => {
   it("reads The SOURCE events and links to the event page", () => {
