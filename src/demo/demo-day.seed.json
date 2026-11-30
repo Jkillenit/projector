@@ -1,22 +1,215 @@
 {
-  "_note": "Made-up demo data for Demo Day. Not real students, not real ratings.",
+  "_note": "Made-up demo data for Demo Day: tutoring, ratings and sample contact details. Not real students, sessions or ratings.",
   "demo": true,
+  "profiles": {
+    "maya": {
+      "email": "maya.demo@example.com",
+      "phone": "205-555-0142"
+    },
+    "devon": {
+      "email": "devon.demo@example.com",
+      "phone": ""
+    }
+  },
+  "tutoring": [
+    {
+      "id": "math126-dropin",
+      "course": "MATH 126",
+      "title": "Calculus II drop-in tutoring (demo)",
+      "where": "Lloyd Hall 111",
+      "days": [
+        1,
+        3
+      ],
+      "start": "18:00",
+      "end": "20:00",
+      "signUp": [
+        "No sign-up needed. Just drop in.",
+        "Bring your homework or notes."
+      ],
+      "demo": true
+    },
+    {
+      "id": "math126-review",
+      "course": "MATH 126",
+      "title": "Calculus II exam review (demo)",
+      "where": "Gorgas Library 205",
+      "days": [
+        4
+      ],
+      "start": "17:00",
+      "end": "19:00",
+      "signUp": [
+        "Open the tutoring booking page",
+        "Sign in with your UA account",
+        "Pick the Thursday review and tap Book"
+      ],
+      "demo": true
+    },
+    {
+      "id": "ch101-dropin",
+      "course": "CH 101",
+      "title": "General Chemistry drop-in tutoring (demo)",
+      "where": "Shelby Hall 2015",
+      "days": [
+        2,
+        4
+      ],
+      "start": "16:00",
+      "end": "18:00",
+      "signUp": [
+        "No sign-up needed. Just drop in."
+      ],
+      "demo": true
+    },
+    {
+      "id": "engl101-writing",
+      "course": "ENGL 101",
+      "title": "Essay help for English Composition (demo)",
+      "where": "Lloyd Hall 322",
+      "days": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "start": "10:00",
+      "end": "16:00",
+      "signUp": [
+        "Open the tutoring booking page",
+        "Sign in with your UA account",
+        "Pick a time and tap Book"
+      ],
+      "demo": true
+    },
+    {
+      "id": "ac310-dropin",
+      "course": "AC 310",
+      "title": "Intermediate Accounting study table (demo)",
+      "where": "Alston Hall 140",
+      "days": [
+        3
+      ],
+      "start": "15:00",
+      "end": "17:00",
+      "signUp": [
+        "No sign-up needed. Just drop in."
+      ],
+      "demo": true
+    },
+    {
+      "id": "fi302-dropin",
+      "course": "FI 302",
+      "title": "Business Finance problem session (demo)",
+      "where": "Bidgood Hall 205",
+      "days": [
+        2
+      ],
+      "start": "18:00",
+      "end": "19:30",
+      "signUp": [
+        "No sign-up needed. Just drop in."
+      ],
+      "demo": true
+    },
+    {
+      "id": "psy101-online",
+      "course": "PSY 101",
+      "title": "Intro Psychology online review (demo)",
+      "where": "Online (Zoom)",
+      "days": [
+        0
+      ],
+      "start": "19:00",
+      "end": "20:00",
+      "signUp": [
+        "Open the tutoring booking page",
+        "Sign in with your UA account",
+        "Tap Book to get the Zoom link"
+      ],
+      "demo": true
+    }
+  ],
   "ratings": [
-    { "itemId": "writing-center", "stars": 5, "note": "They read my whole essay and showed me how to fix the thesis." },
-    { "itemId": "writing-center", "stars": 4, "note": "Book early in finals week." },
-    { "itemId": "writing-center", "stars": 5, "note": "" },
-    { "itemId": "center-for-academic-success", "stars": 5, "note": "Math tutoring got me through 126." },
-    { "itemId": "center-for-academic-success", "stars": 4, "note": "Walk-in line can be long after 6." },
-    { "itemId": "center-for-academic-success", "stars": 4, "note": "" },
-    { "itemId": "ingenuity-lab-tutoring", "stars": 4, "note": "Good for coding help." },
-    { "itemId": "counseling-center", "stars": 5, "note": "Easy to set up a first visit." },
-    { "itemId": "career-center", "stars": 4, "note": "Resume review was quick and useful." },
-    { "itemId": "career-center", "stars": 3, "note": "" },
-    { "itemId": "rec-center", "stars": 5, "note": "" },
-    { "itemId": "tech-help-desk", "stars": 3, "note": "Fixed my Wi-Fi, but the wait was long." },
-    { "itemId": "midnight-coders", "stars": 5, "note": "Friendly to beginners." },
-    { "itemId": "midnight-coders", "stars": 4, "note": "" },
-    { "itemId": "board-game-guild", "stars": 5, "note": "Best Friday nights on campus." },
-    { "itemId": "pantry-helpers", "stars": 5, "note": "" }
+    {
+      "itemId": "writing-center",
+      "stars": 5,
+      "note": "They read my whole essay and showed me how to fix the thesis."
+    },
+    {
+      "itemId": "writing-center",
+      "stars": 4,
+      "note": "Book early in finals week."
+    },
+    {
+      "itemId": "writing-center",
+      "stars": 5,
+      "note": ""
+    },
+    {
+      "itemId": "center-for-academic-success",
+      "stars": 5,
+      "note": "Math tutoring got me through 126."
+    },
+    {
+      "itemId": "center-for-academic-success",
+      "stars": 4,
+      "note": "Walk-in line can be long after 6."
+    },
+    {
+      "itemId": "center-for-academic-success",
+      "stars": 4,
+      "note": ""
+    },
+    {
+      "itemId": "ingenuity-lab-tutoring",
+      "stars": 4,
+      "note": "Good for coding help."
+    },
+    {
+      "itemId": "counseling-center",
+      "stars": 5,
+      "note": "Easy to set up a first visit."
+    },
+    {
+      "itemId": "career-center",
+      "stars": 4,
+      "note": "Resume review was quick and useful."
+    },
+    {
+      "itemId": "career-center",
+      "stars": 3,
+      "note": ""
+    },
+    {
+      "itemId": "rec-center",
+      "stars": 5,
+      "note": ""
+    },
+    {
+      "itemId": "tech-help-desk",
+      "stars": 3,
+      "note": "Fixed my Wi-Fi, but the wait was long."
+    },
+    {
+      "itemId": "midnight-coders",
+      "stars": 5,
+      "note": "Friendly to beginners."
+    },
+    {
+      "itemId": "midnight-coders",
+      "stars": 4,
+      "note": ""
+    },
+    {
+      "itemId": "board-game-guild",
+      "stars": 5,
+      "note": "Best Friday nights on campus."
+    },
+    {
+      "itemId": "pantry-helpers",
+      "stars": 5,
+      "note": ""
+    }
   ]
 }

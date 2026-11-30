@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import campus from "../map/campus.json";
-import seed from "../../demo/tutoring.json";
+import demoDay from "../../demo/demo-day.seed.json";
+
+const seed = demoDay.tutoring;
 import { courseKey, placeTutoring, tutoringCourses, tutoringFor } from "./tutoring.js";
 
 const places = [...campus.buildings, ...campus.areas];
