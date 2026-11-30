@@ -13,6 +13,7 @@ import { coursePicks, groupPicks } from "./coursePicks.js";
 import { greeting } from "./dueSoon.js";
 
 import { useCampusEvents } from "../campus/useCampusEvents.js";
+import { EventAbout } from "../campus/EventAbout.jsx";
 import { GuideCard } from "../companion/GuideCard.jsx";
 import { ShowOnMap } from "../map/ShowOnMap.jsx";
 import { tomorrowWalks } from "../map/classLayer.js";
@@ -263,6 +264,7 @@ function EventsCard({ interests }) {
               <span className="home-event-body">
                 <span className="home-event-title">{e.title}</span>
                 {e.where ? <span className="t-small t-muted">{e.where}</span> : null}
+                <EventAbout e={e} withLink />
                 <ShowOnMap where={e.where} online={e.online} />
               </span>
               {e.match.length ? <Pill tone="good" tiny>For you</Pill> : <span />}
