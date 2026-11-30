@@ -8,6 +8,8 @@ import { fuzzyFilter } from "../../lib/fuzzy.js";
 import { toStudent } from "../../platform/profile.js";
 import { routeHref } from "../../shell/useRoute.js";
 import { meetingText, rankClubs } from "../clubs/clubMatch.js";
+import { isSubscribed, subscribeAction, toggleSubscription } from "../clubs/newsletter.js";
+import { ConfirmSend } from "../connections/ConfirmSend.jsx";
 import { CATEGORIES, categoryLabel, checkedLabel, filterOf, searchText, signInNeeded, siteUrl, stepsOf } from "../resources/resourceView.js";
 
 function SignInPill({ r }) {
@@ -54,7 +56,26 @@ function Detail({ r, onAsk, onClose }) {
 
 const SHOW_CLUBS = 12; // The SOURCE lists 700+ clubs; show the best matches, link to the rest
 
-function Clubs({ profile, sectionRef }) {
+/** Subscribe / Subscribed + Unsubscribe / a link to Profile when there is no email yet (#216, mock). */
+function Newsletter({ club, profile, onProfile, onConfirm }) {
+  if (isSubscribed(profile, club.id)) {
+    return (
+      <div className="ui-chips">
+        <Pill tone="good">Subscribed</Pill>
+        <Button variant="quiet" size="sm" onClick={() => onProfile({ subscriptions: toggleSubscription(profile, club.id, false) })}>Unsubscribe</Button>
+      </div>
+    );
+  }
+  const action = subscribeAction(club, profile);
+  return action ? (
+    <div><Button size="sm" onClick={() => onConfirm({ clubId: club.id, action })}>Subscribe to newsletter</Button></div>
+  ) : (
+    <span className="t-small t-muted">To get the newsletter, <TextLink href={routeHref("profile")}>add your email in Profile</TextLink>.</span>
+  );
+}
+
+function Clubs({ profile, onProfile, sectionRef }) {
+  const [confirm, setConfirm] = useState(null);
   const student = useMemo(() => toStudent(profile), [profile]);
   const { status, clubs, source, stale } = useClubs();
   const ranked = useMemo(() => rankClubs(clubs, student).slice(0, SHOW_CLUBS), [clubs, student]);
@@ -90,10 +111,22 @@ function Clubs({ profile, sectionRef }) {
                 <TextLink href={routeHref("campus", ["r", "the-source"])}>How to join</TextLink>
               )}
               <ShowOnMap locationId={club.locationId} />
+              <Newsletter club={club} profile={profile} onProfile={onProfile} onConfirm={setConfirm} />
             </Card>
           );
         })}
       </div>
+      {confirm ? (
+        <ConfirmSend
+          action={confirm.action}
+          onCancel={() => setConfirm(null)}
+          onSend={async () => {
+            // Mock (#216): confirm only saves the club id locally. No network call.
+            await onProfile({ subscriptions: toggleSubscription(profile, confirm.clubId, true) });
+            setConfirm(null);
+          }}
+        />
+      ) : null}
       {fromSource && clubs.length > SHOW_CLUBS ? (
         <TextLink href={SOURCE_DIRECTORY_URL} external>See all {clubs.length} clubs on The SOURCE</TextLink>
       ) : null}
@@ -106,7 +139,7 @@ function Clubs({ profile, sectionRef }) {
  * Every campus resource with fuzzy search and filters, a detail panel (a sheet on narrow screens),
  * then clubs. `section` "clubs" scrolls to clubs; `resourceId` opens one resource. Events have their own screen.
  */
-export function CampusScreen({ profile, section, resourceId, actions }) {
+export function CampusScreen({ profile, onProfile, section, resourceId, actions }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [picked, setPicked] = useState(resourceId || null);
@@ -185,7 +218,7 @@ export function CampusScreen({ profile, section, resourceId, actions }) {
         ) : null}
       </div>
 
-      <Clubs profile={profile} sectionRef={clubsRef} />
+      <Clubs profile={profile} onProfile={onProfile} sectionRef={clubsRef} />
     </div>
   );
 }
