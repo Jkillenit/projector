@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import interests from "../demo/interests.json";
 import students from "../demo/students.json";
+import demoDay from "../demo/demo-day.seed.json";
 import { courseStore } from "../db/courseStore.js";
 import { PROFILE_KEY } from "./demoBridge.js";
 
@@ -8,8 +9,10 @@ export const INTEREST_OPTIONS = interests.map((i) => i.name);
 const CHANGED = "fd-profile-changed";
 const EMPTY = { studentId: null, name: "", classYear: "Freshman", major: "", interests: [], freeTimes: [], email: "", phone: "" };
 
+/** A demo student's profile. The sample email and phone (made up) come from the Demo Day seed, so Subscribe works in the demo. */
 export function profileFromStudent(s) {
-  return { studentId: s.id, name: s.name, classYear: s.class_year, major: s.major, interests: [...s.interests], freeTimes: s.free_times };
+  const contact = demoDay.profiles[s.id] || {};
+  return { studentId: s.id, name: s.name, classYear: s.class_year, major: s.major, interests: [...s.interests], freeTimes: s.free_times, email: contact.email || "", phone: contact.phone || "" };
 }
 
 async function read() {

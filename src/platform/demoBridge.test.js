@@ -119,6 +119,8 @@ describe("demo bridge", () => {
     expect((await bridge.db.assignments.getByCourse("calc2")).find((r) => r.uuid === "calc2-hw3").completed).toBe(1);
     expect((await bridge.db.announcements.getByCourse("calc2")).find((a) => a.uuid === "calc2-a1").read).toBe(1);
 
+    // Ratings (#217) and newsletter subscriptions (#216) live in the profile, so reset clears them too (#219).
+    await bridge.db.settings.set({ key: PROFILE_KEY, value: JSON.stringify({ studentId: "maya", ratings: { "writing-center": { stars: 5, note: "" } }, subscriptions: ["midnight-coders"] }) });
     bridge.app.resetDemo();
     expect(storage.getItem(DEMO_KEY)).toBeNull();
     expect(await bridge.db.settings.get(PROFILE_KEY)).toBeNull();

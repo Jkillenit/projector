@@ -1,4 +1,4 @@
-import seed from "../../demo/tutoring.json";
+import demoDay from "../../demo/demo-day.seed.json";
 import { findBuilding, isOnline, roomOf } from "../map/campusMap.js";
 import { PLACES } from "../map/places.js";
 import { routeHref } from "../../shell/useRoute.js";
@@ -6,11 +6,11 @@ import { routeHref } from "../../shell/useRoute.js";
 /**
  * Course-specific tutoring (#208). A session is shaped like what the Tutoring booking connection
  * (electron/connections/services.json, not built yet) will read: { id, course, title, where, days, start, end, signUp }.
- * Demo mode uses the made-up seed in src/demo/tutoring.json. Live mode has none until the connection is built.
+ * Demo mode uses the made-up seed in src/demo/demo-day.seed.json. Live mode has none until the connection is built.
  * The place comes from the session's own `where` text, matched to a UA building. Never typed in by hand.
  */
 const isLive = typeof window !== "undefined" && window.studyHub?.mode === "live";
-const SESSIONS = isLive ? [] : seed;
+const SESSIONS = isLive ? [] : demoDay.tutoring;
 
 /** "math126", "Math-126", "MATH 126" → "MATH 126". Null when it is not a subject plus a number. */
 export function courseKey(code) {
