@@ -1348,6 +1348,10 @@ details[open] > .asg-summary .asg-caret { transform: rotate(90deg); }
 .confirm-send:not([open]) { display: none; }
 .confirm-send::backdrop { background: var(--scrim); }
 .confirm-send-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+/* Ratings (#217, mock) */
+.ratings, .ratings-form { display: flex; flex-direction: column; gap: 6px; }
+.ratings-star { min-width: 36px; min-height: 36px; border: 1px solid var(--divider); border-radius: var(--r-md); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer; }
+.ratings-star[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent-line); }
 .map-class-pin { cursor: pointer; }
 .map-class-pin rect { fill: var(--good); stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .map-class-pin text { fill: var(--on-fill); font-weight: 600; pointer-events: none; }

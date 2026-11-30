@@ -1,0 +1,22 @@
+{
+  "_note": "Made-up demo data for Demo Day. Not real students, not real ratings.",
+  "demo": true,
+  "ratings": [
+    { "itemId": "writing-center", "stars": 5, "note": "They read my whole essay and showed me how to fix the thesis." },
+    { "itemId": "writing-center", "stars": 4, "note": "Book early in finals week." },
+    { "itemId": "writing-center", "stars": 5, "note": "" },
+    { "itemId": "center-for-academic-success", "stars": 5, "note": "Math tutoring got me through 126." },
+    { "itemId": "center-for-academic-success", "stars": 4, "note": "Walk-in line can be long after 6." },
+    { "itemId": "center-for-academic-success", "stars": 4, "note": "" },
+    { "itemId": "ingenuity-lab-tutoring", "stars": 4, "note": "Good for coding help." },
+    { "itemId": "counseling-center", "stars": 5, "note": "Easy to set up a first visit." },
+    { "itemId": "career-center", "stars": 4, "note": "Resume review was quick and useful." },
+    { "itemId": "career-center", "stars": 3, "note": "" },
+    { "itemId": "rec-center", "stars": 5, "note": "" },
+    { "itemId": "tech-help-desk", "stars": 3, "note": "Fixed my Wi-Fi, but the wait was long." },
+    { "itemId": "midnight-coders", "stars": 5, "note": "Friendly to beginners." },
+    { "itemId": "midnight-coders", "stars": 4, "note": "" },
+    { "itemId": "board-game-guild", "stars": 5, "note": "Best Friday nights on campus." },
+    { "itemId": "pantry-helpers", "stars": 5, "note": "" }
+  ]
+}

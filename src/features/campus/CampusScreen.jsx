@@ -10,13 +10,14 @@ import { routeHref } from "../../shell/useRoute.js";
 import { meetingText, rankClubs } from "../clubs/clubMatch.js";
 import { isSubscribed, subscribeAction, toggleSubscription } from "../clubs/newsletter.js";
 import { ConfirmSend } from "../connections/ConfirmSend.jsx";
+import { Ratings } from "../resources/Ratings.jsx";
 import { CATEGORIES, categoryLabel, checkedLabel, filterOf, searchText, signInNeeded, siteUrl, stepsOf } from "../resources/resourceView.js";
 
 function SignInPill({ r }) {
   return signInNeeded(r) ? <Pill tone="warn">UA sign in</Pill> : <Pill tone="good">No sign in needed</Pill>;
 }
 
-function Detail({ r, onAsk, onClose }) {
+function Detail({ r, profile, onProfile, onAsk, onClose }) {
   const url = siteUrl(r);
   return (
     <Card className="campus-detail" aria-labelledby="campus-detail-name">
@@ -27,6 +28,7 @@ function Detail({ r, onAsk, onClose }) {
       <h2 id="campus-detail-name" className="t-title">{r.name}</h2>
       <p className="t-muted">{r.description}</p>
       <SignInPill r={r} />
+      <Ratings itemId={r.id} name={r.name} profile={profile} onProfile={onProfile} />
       <ShowOnMap locationId={r.locationId} where={r.location} />
       <h3 className="campus-how">How to get in</h3>
       <StepList steps={stepsOf(r)} />
@@ -111,6 +113,7 @@ function Clubs({ profile, onProfile, sectionRef }) {
                 <TextLink href={routeHref("campus", ["r", "the-source"])}>How to join</TextLink>
               )}
               <ShowOnMap locationId={club.locationId} />
+              <Ratings itemId={club.id} name={club.name} profile={profile} onProfile={onProfile} />
               <Newsletter club={club} profile={profile} onProfile={onProfile} onConfirm={setConfirm} />
             </Card>
           );
@@ -213,7 +216,7 @@ export function CampusScreen({ profile, onProfile, section, resourceId, actions 
         {current ? (
           <div className={`campus-side${sheet ? " is-open" : ""}`}>
             <div className="campus-scrim" onClick={() => setSheet(false)} aria-hidden />
-            <Detail r={current} onAsk={(q) => actions.ask(q, { prefill: true })} onClose={() => setSheet(false)} />
+            <Detail key={current.id} r={current} profile={profile} onProfile={onProfile} onAsk={(q) => actions.ask(q, { prefill: true })} onClose={() => setSheet(false)} />
           </div>
         ) : null}
       </div>
