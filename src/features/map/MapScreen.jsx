@@ -171,6 +171,11 @@ export function MapScreen({ query, placeId, addKind, addTitle, walk, room }) {
   const placeClasses = (place && classSpots.find((p) => p.place.id === place.id)?.classes) || [];
   const r = view.w / 110; // pin radius that stays the same size on screen
 
+  // On phones the place panel sits under the map; bring it into view when a place is picked (#220).
+  useEffect(() => {
+    if (place && window.matchMedia?.("(max-width: 899px)").matches) document.querySelector(".map-side")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [place?.id]);
+
   // Back from a walkthrough: the 3D campus, at that building.
   const closeWalk = () => {
     window.location.hash = routeHref("map");
