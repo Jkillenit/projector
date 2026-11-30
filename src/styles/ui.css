@@ -1269,7 +1269,7 @@ details[open] > .asg-summary .asg-caret { transform: rotate(90deg); }
 .map-search { flex: 1 1 280px; }
 .map-results { margin-top: -4px; }
 .map-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
-@media (max-width: 899px) { .map-body { grid-template-columns: 1fr; } }
+@media (max-width: 899px) { .map-body { grid-template-columns: 1fr; } .map-side { scroll-margin-top: 72px; } }
 .map-frame { position: relative; border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden;   background: var(--surface-2); }
 .map-svg { display: block; background: var(--map-ground); width: 100%; aspect-ratio: 4 / 3; touch-action: none; cursor: grab; user-select: none; }
 .map-svg:active { cursor: grabbing; }
@@ -1294,6 +1294,11 @@ details[open] > .asg-summary .asg-caret { transform: rotate(90deg); }
 .map-3d-html { position: absolute; inset: 0; pointer-events: none; }
 .map-3d-label { font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; color: var(--text); text-shadow: 0 0 2px var(--bg), 0 0 3px var(--bg), 0 0 4px var(--bg); }
 .map-3d-label.is-on { font-weight: 800; font-size: 13px; }
+/* #220: the picked place pulses so the landing spot is obvious. Reduced motion turns it off (see the top of this file). */
+.map-3d-label.is-on::before { content: ""; position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border: 3px solid var(--accent); border-radius: var(--r-full); animation: map-pulse 1.6s ease-out infinite; pointer-events: none; }
+@keyframes map-pulse { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2.2); opacity: 0; } }
+.map-bldg.is-on, .map-pin.is-on, .map-class-pin.is-on { animation: map-blink 1.6s ease-in-out infinite; }
+@keyframes map-blink { 50% { opacity: 0.55; } }
 .map-3d-pin { pointer-events: auto; width: 28px; height: 28px; padding: 0; border: 2px solid var(--bg); border-radius: var(--r-full); background: var(--accent); color: var(--on-fill); font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; }
 .map-3d-pin.is-class { border-radius: var(--r-sm); background: var(--good); }
 .map-3d-pin.is-session { background: var(--support-fill, var(--accent)); }
