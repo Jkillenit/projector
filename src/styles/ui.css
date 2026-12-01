@@ -1357,6 +1357,8 @@ details[open] > .asg-summary .asg-caret { transform: rotate(90deg); }
 .map-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .map-events li { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid var(--divider); }
 .map-events li:first-child { border-top: 0; padding-top: 0; }
+.map-events li.map-gap { margin: 4px 0; padding: 8px 12px; border: 1px solid var(--divider); border-radius: var(--r-md); background: var(--surface-2); }
+.map-events li.map-gap + li { border-top: 0; }
 .map-section { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--divider); }
 .map-section.ui-chips { flex-direction: row; align-items: center; }
 
