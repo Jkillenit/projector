@@ -7,7 +7,7 @@ Demo Day: Monday, November 30. Present in Demo mode from a laptop with `npm run 
 1. `git checkout v1.0-demo`, `npm install`, `npm run dev`. Open the address it prints in a fresh browser window (a private window works).
 2. If AL opens on Home instead of "Pick a demo student", go to **Profile**, scroll to **Demo**, tap **Reset demo data**, then **Yes, reset the demo**.
 
-## The demo path (7 steps)
+## The demo path (8 steps)
 
 Say the words in quotes. Tap the words in **bold**.
 
@@ -22,9 +22,12 @@ Say the words in quotes. Tap the words in **bold**.
    "She knows exactly where to walk."
 5. **Classes.** Tap **Classes** in the side menu. MATH 126 says **Needs a look** and shows its tutoring right on the card. The grade stays hidden until she taps **Show grades**.
    "AL notices before Maya has to ask."
-6. **Campus.** Tap **Campus**. Tap **Writing center**: it shows "4.7 out of 5 from 3 ratings (demo ratings, made up)". Tap **Rate it**, pick **5**, tap **Save**. It becomes 4.8 from 4. Scroll to **Clubs that fit you**. On **Midnight Coders**, tap **Subscribe to newsletter**. The confirm box shows exactly what would be sent (her email and phone). Tap **Subscribe**. It says **Subscribed**.
+6. **Walk to class.** Tap **Map** in the side menu, then **This week**. Under **Your week**, find MATH 126 in Demo Hall 216 and tap **Walk me to Room 216**. Tap **Start walking**. The marker goes in the North door, up Stairs A, and stops at Room 216. The route turns green behind her, and the card says **You're there**.
+   "Campus maps stop at the front door. AL walks her to the room, step by step. Tap **Step free** and the route uses the elevator instead."
+   Then tap **Back to map**.
+7. **Campus.** Tap **Campus**. Tap **Writing center**: it shows "4.7 out of 5 from 3 ratings (demo ratings, made up)". Tap **Rate it**, pick **5**, tap **Save**. It becomes 4.8 from 4. Scroll to **Clubs that fit you**. On **Midnight Coders**, tap **Subscribe to newsletter**. The confirm box shows exactly what would be sent (her email and phone). Tap **Subscribe**. It says **Subscribed**.
    "Nothing leaves without her tap, and she sees every word that would go."
-7. **Calendar.** Tap **Calendar**, then tomorrow's date (the box after today's, even if it is in next month's gray row). Hack Night is marked **For you**. Tap the day after: Resume Review Drop In has no description, so AL says "No description yet. From UA's calendar." with a **See details** link.
+8. **Calendar.** Tap **Calendar**, then tomorrow's date (the box after today's, even if it is in next month's gray row). Hack Night is marked **For you**. Tap the day after: Resume Review Drop In has no description, so AL says "No description yet. From UA's calendar." with a **See details** link.
    "Her classes, her campus and her free time, in one place."
 
 After the demo: **Profile**, **Reset demo data**, **Yes, reset the demo**.
@@ -42,6 +45,7 @@ After the demo: **Profile**, **Reset demo data**, **Yes, reset the demo**.
 | Maya's email and phone | Made up (`example.com`, 555 number) | The student types their own in Profile |
 | Clubs and events | Made up, marked "(demo)" | The SOURCE and UA's calendar, public data, signed out |
 | Map | Real campus shapes from OpenStreetMap. Pins come from the demo data | Same map, real pins |
+| Walk to class (inside a building) | Demo Hall is a made-up building with made-up floors and photos | A real building's floor plan, once UA shares one (#55) |
 
 All demo data added for Demo Day is in one file: `src/demo/demo-day.seed.json` (tutoring, ratings, sample contact details). It is marked `"demo": true`.
 
@@ -77,3 +81,23 @@ What the answers mean:
 - **sensitive**: one official office, and nothing is saved.
 - **crisis**: 988 and the Counseling Center, before anything else.
 - **not_sure**: the full directory and who to ask.
+
+## Final push (living list, updated as we go)
+
+The last work before Demo Day. Each item is its own PR. When one merges, tick it here and add its line to the demo path above if it shows on screen.
+
+- [x] Walkthrough: Play no longer crashes after a step with a photo, new step card, arrival, floor names (#238)
+- [x] Walk to class added to the demo path (step 6)
+- [ ] #4 Search works without the exact name (built in #21: check and close)
+- [ ] #31 The map knows the building names students use ("the Ferg", "NERB")
+- [ ] #7 Tutoring shows the last confirmed session, and a no-show report
+- [ ] #12 Report wrong info on a resource
+- [ ] #189 Coleman Coliseum gets walls and a round roof
+- [ ] #190 Parking decks: a concrete top deck with stall lines
+- [ ] #35 My day: classes and sessions in order, and the gaps between them
+- [ ] #36 Ideas that fit the gap between classes
+- [ ] Move the `v1.0-demo` tag to the final commit, so "Before you start" checks out this work
+
+Already shipped but still open on GitHub: #69, #129, #194, #199, #200 (and the rename, #74 and #90, needs a last check). Close them.
+
+After Demo Day, roughly by value for the effort: dark theme map colors and roof labels (#192, #193), game day (#37, #128), time of day and moving people (#125, #127), checking the facts on all 20 resources (#22), the Ask follow-ups (#2, #5, #6), then the big ones: parking, buses and traffic (#39, #41, #42), the companion guide (#77 to #88), real floor plans (#55).
