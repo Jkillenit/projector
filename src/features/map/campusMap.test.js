@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import campus from "./campus.json";
 import { ORIGIN, buildingLook, directionLinks, findBuilding, heightOf, natureLayer, placeParts, project, ringsArea, roomOf, simplify, toPath, unproject } from "./campusMap.js";
+import { roofOf } from "./three/roofs.js";
 
 const places = [...campus.buildings, ...campus.areas];
 const nameOf = (where) => findBuilding(where, places)?.name ?? null;
@@ -154,6 +155,15 @@ describe("finding a building from a place", () => {
     ["Lakeside Dining", "Lakeside Dining Hall"],
   ])("knows %s is %s", (where, name) => {
     expect(nameOf(where)).toBe(name);
+  });
+
+  // #189: OSM has Coleman only as a sports area. buildings-extra.json makes it a building, so it stands up with a round roof.
+  it("draws Coleman Coliseum as a building with a round roof, and leaves the open-air ballparks as areas", () => {
+    const coleman = campus.buildings.find((b) => b.name === "Coleman Coliseum");
+    expect(coleman.h).toBeGreaterThan(20);
+    expect(roofOf(coleman)).toBe("round");
+    expect(campus.areas.some((a) => a.name === "Coleman Coliseum")).toBe(false);
+    expect(campus.areas.map((a) => a.name)).toEqual(expect.arrayContaining(["Sewell-Thomas Field", "John and Ann Rhoads Softball Stadium"]));
   });
 
   it("still finds the places whose full names share a nickname", () => {

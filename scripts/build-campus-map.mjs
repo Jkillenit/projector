@@ -17,6 +17,7 @@
  * Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright). Keep the credit on the map.
  * src/features/map/buildings-extra.json adds aliases ({ name, alt }) or buildings OSM lacks ({ name, alt, lat, lon }).
  * Add h (meters) to an entry to fix a height OSM has wrong.
+ * Add building: true to make a named area a building (#189: OSM has Coleman Coliseum as a sports area only, so it drew flat).
  */
 import { readFileSync, writeFileSync } from "fs";
 import { buildingLook, heightOf, natureLayer, project, ringsArea, simplify, toPath } from "../src/features/map/campusMap.js";
@@ -78,6 +79,10 @@ for (const x of extra) {
   if (known) {
     known.alt = [...new Set([...known.alt, ...(x.alt || [])])];
     if (x.h && "h" in known) known.h = Math.round(x.h);
+    if (x.building && !("h" in known)) {
+      areas.splice(areas.indexOf(known), 1);
+      buildings.push({ id: known.id, name: known.name, alt: known.alt, c: known.c, h: Math.round(x.h || heightOf({})), path: known.path });
+    }
   } else if (x.lat != null && x.lon != null)
     buildings.push({ id: `x-${x.name}`, name: x.name, alt: x.alt || [], c: project(x.lat, x.lon).map(Math.round), h: Math.round(x.h || heightOf({})), path: "" });
 }
