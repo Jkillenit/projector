@@ -6,7 +6,7 @@ A student starting point for UA: sign in once, see what is due, what is new, and
 
 This is an MIS 430 class project and an interactive **mockup**. The web version uses made-up demo data. The guide uses rules, not a live AI.
 
-**Live demo:** https://jkillenit.github.io/projector/
+**Demo:** GitHub Pages is off for this repo. Run it locally with `npm install` and `npm run dev`; see [DEMO.md](DEMO.md).
 
 ## Two modes
 
