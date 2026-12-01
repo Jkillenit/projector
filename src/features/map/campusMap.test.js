@@ -130,6 +130,37 @@ describe("finding a building from a place", () => {
     expect(nameOf("Outside of BB Comer (Near Stadium Dr)")).toBe("B.B. Comer Hall");
   });
 
+  // #31: the short names students and syllabi use, from buildings-extra.json.
+  it.each([
+    ["the Ferg, 2nd floor", "University of Alabama Student Center"],
+    ["Rec Center", "University of Alabama Recreation Center"],
+    ["SRC Court 3", "University of Alabama Recreation Center"],
+    ["Gorgas 205", "Amelia Gayle Gorgas Library"],
+    ["Bruno Library Lobby", "Angelo Bruno Business Library"],
+    ["Rodgers Library for Science and Engineering", "Rodgers Library"],
+    ["McLure 101", "McLure Education Library"],
+    ["BDS", "Bryant-Denny Stadium"],
+    ["Coleman", "Coleman Coliseum"],
+    ["The Joe", "Sewell-Thomas Field"],
+    ["Rhoads Stadium", "John and Ann Rhoads Softball Stadium"],
+    ["Tutwiler Hall lobby", "Julia Tutwiler Hall"],
+    ["AIME 1010", "Alabama Institute for Manufacturing Excellence building"],
+    ["CCN 1001", "Capstone College of Nursing"],
+    ["Rose Admin", "Rose Administration Building"],
+    ["Phifer 216", "Reese Phifer Hall"],
+    ["Bevill 1000", "Tom Bevill Building"],
+    ["Bryant Museum", "Paul W. Bryant Museum"],
+    ["Foster", "Foster Auditorium"],
+    ["Lakeside Dining", "Lakeside Dining Hall"],
+  ])("knows %s is %s", (where, name) => {
+    expect(nameOf(where)).toBe(name);
+  });
+
+  it("still finds the places whose full names share a nickname", () => {
+    expect(nameOf("Gorgas House")).toBe("Gorgas House");
+    expect(nameOf("Recreation Center Fields")).toBe("Recreation Center Fields");
+  });
+
   it("never pins online or unknown places", () => {
     expect(nameOf("Online")).toBeNull();
     expect(nameOf("Zoom (link on Blackboard)")).toBeNull();
