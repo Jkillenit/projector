@@ -18,6 +18,8 @@ import { localDayKey } from "../../lib/dates.js";
 import { loadJson, saveJson, STORAGE } from "../../lib/storage.js";
 import { Campus3D } from "./three/Campus3D.jsx";
 import { Walkthrough } from "./three/Walkthrough.jsx";
+import { useProfile } from "../../platform/profile.js";
+import { tagEvents } from "../dashboard/calendarEvents.js";
 
 const QUAD = campus.areas.find((a) => a.name === "The Quad")?.c || [0, 0];
 const START = { cx: QUAD[0], cy: QUAD[1], w: 1800 };
@@ -27,6 +29,18 @@ const RANGES = [
   ["today", "Today"],
   ["week", "This week"],
 ];
+// #36: on-campus places that can fill a gap between classes, with a short name to show. Picked by hand, so nothing off campus is suggested.
+const IDEA_PLACES = [
+  ["study", "Amelia Gayle Gorgas Library", "Gorgas Library"],
+  ["study", "Rodgers Library"],
+  ["study", "Angelo Bruno Business Library", "Bruno Library"],
+  ["study", "McLure Education Library"],
+  ["food", "University of Alabama Student Center", "the Ferg"],
+  ["food", "Bryant Dining Hall"],
+  ["food", "Lakeside Dining Hall"],
+  ["food", "Fresh Foods"],
+];
+const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 const VIEWS = [
   ["map", "Map"],
   ["tilt", "2.5D"],
@@ -101,6 +115,21 @@ export function MapScreen({ query, placeId, addKind, addTitle, walk, room }) {
     return [...classesInRange(week.meetings, range), ...mine].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   }, [week.meetings, sessions, range]);
   const { pins: classSpots, unplaced } = useMemo(() => classPins(classesNow, PLACES), [classesNow]);
+  const { profile } = useProfile();
+  const gapIdeas = useMemo(() => {
+    const evs = tagEvents(events, profile.interests).flatMap((e) => {
+      const place = spotOf(e)?.place;
+      const [start, end] = [new Date(e.start), new Date(e.end || e.start)];
+      if (!place || Number.isNaN(start.getTime())) return [];
+      const sameDay = localDayKey(end) === localDayKey(start);
+      return [{ kind: "event", name: e.title, place, date: localDayKey(start), start: hhmm(start), end: sameDay ? hhmm(end) : "23:59", forYou: e.match.length > 0 }];
+    });
+    const spots = IDEA_PLACES.flatMap(([kind, name, label]) => {
+      const place = PLACES.find((p) => p.name === name);
+      return place ? [{ kind, name: label || name, place }] : [];
+    });
+    return [...evs, ...spots];
+  }, [events, profile.interests]);
 
   // #/map?add=tutoring&title=Ingenuity Lab tutoring opens the form, from a tutoring resource's "Add it to my map".
   useEffect(() => {
@@ -319,7 +348,7 @@ export function MapScreen({ query, placeId, addKind, addTitle, walk, room }) {
             <PlacePanel place={place} title={place?.name || pin.events[0].where} xy={pin?.xy} events={placeEvents} classes={placeClasses} range={range} places={PLACES} indoor={indoor.buildings} />
           ) : (
             <>
-              <MyClasses week={week} indoor={indoor.buildings} spots={classSpots} unplaced={unplaced} range={range} onPick={(key) => { setPicked(key); const s = classSpots.find((p) => p.key === key); if (s) setFlyTo({ place: s.place }); }} onAdd={() => setAdding({})} onRemove={removeSession} />
+              <MyClasses week={week} indoor={indoor.buildings} spots={classSpots} unplaced={unplaced} range={range} onPick={(key) => { setPicked(key); const s = classSpots.find((p) => p.key === key); if (s) setFlyTo({ place: s.place }); }} onAdd={() => setAdding({})} onRemove={removeSession} ideas={gapIdeas} onPlace={focus} />
               <h2 className="t-title">{status === "loading" ? "Getting events…" : `${pins.reduce((s, p) => s + p.events.length, 0)} events on the map`}</h2>
               <p className="t-small t-muted">
                 {`Tap a pin or a place. Squares are your classes and sessions, circles are events. ${mode === "3d" && !note3d ? "Drag to turn, right drag to move" : "Drag to move"}, scroll or use + and − to zoom.`}

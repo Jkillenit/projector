@@ -22,10 +22,13 @@ Say the words in quotes. Tap the words in **bold**.
    "She knows exactly where to walk."
 5. **Classes.** Tap **Classes** in the side menu. MATH 126 says **Needs a look** and shows its tutoring right on the card. The grade stays hidden until she taps **Show grades**.
    "AL notices before Maya has to ask."
-6. **Walk to class.** Tap **Map** in the side menu, then **This week**. Under **Your week**, find MATH 126 in Demo Hall 216 and tap **Walk me to Room 216**. Tap **Start walking**. The marker goes in the North door, up Stairs A, and stops at Room 216. The route turns green behind her, and the card says **You're there**.
+6. **Her week, and walking to class.** Tap **Map** in the side menu, then **This week**. Under **Your week**, point to the **Free for 1 hr 45 min** box between ENGL 101 and PSY 101 (Tuesday and Thursday). It shows the walk to her next class and ideas that fit the gap: **Study at Gorgas Library** and **Eat at Bryant Dining Hall**, and on the day Resume Review Drop In is on, that event too. Tap **Study at Gorgas Library** and the map flies there. Tap **Reset** on the map to come back to Your week.
+   "AL sees the gaps in her day and fills them with things that fit the time and the walk."
+   In the map search, type `the Joe`: Sewell-Thomas Field comes up. AL knows the names students actually use.
+   Clear the search. Under **Your week**, find MATH 126 in Demo Hall 216 and tap **Walk me to Room 216**. Tap **Start walking**. The marker goes in the North door, up Stairs A, and stops at Room 216. The route turns green behind her, and the card says **You're there**.
    "Campus maps stop at the front door. AL walks her to the room, step by step. Tap **Step free** and the route uses the elevator instead."
    Then tap **Back to map**.
-7. **Campus.** Tap **Campus**. Tap **Writing center**: it shows "4.7 out of 5 from 3 ratings (demo ratings, made up)". Tap **Rate it**, pick **5**, tap **Save**. It becomes 4.8 from 4. Scroll to **Clubs that fit you**. On **Midnight Coders**, tap **Subscribe to newsletter**. The confirm box shows exactly what would be sent (her email and phone). Tap **Subscribe**. It says **Subscribed**.
+7. **Campus.** Tap **Campus**. Tap **Writing center**: it shows "4.7 out of 5 from 3 ratings (demo ratings, made up)" and "Last confirmed session: 4 days ago". Tap **Rate it**, pick **5**, tap **Save**. It becomes 4.8 from 4. At the bottom of the card, **Report wrong info** lets her flag a wrong hour or link, saved on her computer. Scroll to **Clubs that fit you**. On **Midnight Coders**, tap **Subscribe to newsletter**. The confirm box shows exactly what would be sent (her email and phone). Tap **Subscribe**. It says **Subscribed**.
    "Nothing leaves without her tap, and she sees every word that would go."
 8. **Calendar.** Tap **Calendar**, then tomorrow's date (the box after today's, even if it is in next month's gray row). Hack Night is marked **For you**. Tap the day after: Resume Review Drop In has no description, so AL says "No description yet. From UA's calendar." with a **See details** link.
    "Her classes, her campus and her free time, in one place."
@@ -45,6 +48,8 @@ After the demo: **Profile**, **Reset demo data**, **Yes, reset the demo**.
 | Maya's email and phone | Made up (`example.com`, 555 number) | The student types their own in Profile |
 | Clubs and events | Made up, marked "(demo)" | The SOURCE and UA's calendar, public data, signed out |
 | Map | Real campus shapes from OpenStreetMap. Pins come from the demo data | Same map, real pins |
+| Free time and ideas | Real math on the demo schedule: straight-line walks at 80 m a minute. Ideas are a hand-picked list of libraries and dining halls, plus demo events | Same, with your real schedule and UA's events |
+| Tutoring no-shows | Made up (`src/demo/session_reports.json`). Your reports stay in this browser | Would need a shared server, like ratings |
 | Walk to class (inside a building) | Demo Hall is a made-up building with made-up floors and photos | A real building's floor plan, once UA shares one (#55) |
 
 All demo data added for Demo Day is in one file: `src/demo/demo-day.seed.json` (tutoring, ratings, sample contact details). It is marked `"demo": true`.
@@ -94,8 +99,8 @@ The last work before Demo Day. Each item is its own PR. When one merges, tick it
 - [x] #12 Report wrong info on a resource
 - [x] #189 Coleman Coliseum gets walls and a round roof
 - [x] #190 Parking decks: a concrete top deck with stall lines (ramp towers left for later)
-- [ ] #35 My day: classes and sessions in order, and the gaps between them
-- [ ] #36 Ideas that fit the gap between classes
+- [x] #35 My day: the free time and the walk between classes, in Your day (numbered pins and a line on the map left for later)
+- [x] #36 Ideas that fit the gap between classes
 - [ ] Move the `v1.0-demo` tag to the final commit, so "Before you start" checks out this work
 
 Already shipped but still open on GitHub: #69, #129, #194, #199, #200 (and the rename, #74 and #90, needs a last check). Close them.
