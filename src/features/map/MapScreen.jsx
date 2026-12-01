@@ -190,6 +190,7 @@ export function MapScreen({ query, placeId, addKind, addTitle, walk, room }) {
         <p className="page-sub">Your classes and campus events, where they happen.</p>
       </header>
 
+      {walking ? null : (
       <div className="map-tools">
         <div className="campus-search map-search">
           <Icon name="search" size={16} />
@@ -201,8 +202,9 @@ export function MapScreen({ query, placeId, addKind, addTitle, walk, room }) {
             <Chip key={id} filter pressed={range === id} onClick={() => setRange(id)}>{label}</Chip>
           ))}
         </div>
-        {walking || note3d ? null : <Segmented label="Map view" options={VIEWS} value={mode} onChange={chooseMode} />}
+        {note3d ? null : <Segmented label="Map view" options={VIEWS} value={mode} onChange={chooseMode} />}
       </div>
+      )}
       {note3d ? <p className="t-small t-muted" role="status">{note3d}</p> : null}
       {results.length ? (
         <div className="ui-chips map-results">
