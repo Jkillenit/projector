@@ -11,7 +11,7 @@
   { "name": "Rodgers Library", "alt": ["Rodgers Library for Science and Engineering", "Rodgers"] },
   { "name": "McLure Education Library", "alt": ["McLure", "McLure Library"] },
   { "name": "Bryant-Denny Stadium", "alt": ["BDS"] },
-  { "name": "Coleman Coliseum", "alt": ["Coleman"] },
+  { "name": "Coleman Coliseum", "alt": ["Coleman"], "building": true, "h": 26 },
   { "name": "Sewell-Thomas Field", "alt": ["Sewell-Thomas Stadium", "The Joe"] },
   { "name": "John and Ann Rhoads Softball Stadium", "alt": ["Rhoads Stadium", "Rhoads"] },
   { "name": "Julia Tutwiler Hall", "alt": ["Tutwiler", "Tutwiler Hall"] },
