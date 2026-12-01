@@ -36,3 +36,29 @@ export function checkedLabel(r) {
 
 /** Text the Campus search matches: name, tags, category and description. */
 export const searchText = (r) => [r.name, ...(r.tags || []), ...(r.synonyms || []), categoryLabel(r), r.description].join(" ");
+
+/** The newest session report with status "happened" for a resource, or null (#7). Demo reports use days ago, so they never go stale. */
+export const lastConfirmed = (reports, id) =>
+  reports.filter((r) => r.resource_id === id && r.status === "happened").sort((a, b) => a.scheduled_days_ago - b.scheduled_days_ago)[0] || null;
+
+/** How many sessions for a resource were booked but did not happen (#7). */
+export const noShowCount = (reports, id) => reports.filter((r) => r.resource_id === id && r.status === "did_not_happen").length;
+
+export const daysAgo = (n) => (n === 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`);
+
+/** What a wrong info report can be about (#12), with the words the form shows. */
+export const REPORT_FIELDS = [
+  ["hours", "Hours"],
+  ["location", "Location"],
+  ["steps", "How to get in"],
+  ["link", "Link"],
+  ["other", "Something else"],
+];
+export const REPORT_NOTE_MAX = 300;
+
+/** The list with one wrong info report added (#12). An unknown field adds nothing. The note is trimmed and cut to 300. */
+export function addReport(list, { resourceId, field, note }, at = new Date().toISOString().slice(0, 10)) {
+  const before = list || [];
+  if (!REPORT_FIELDS.some(([id]) => id === field)) return before;
+  return [...before, { resourceId, field, note: String(note ?? "").trim().slice(0, REPORT_NOTE_MAX), at }];
+}
