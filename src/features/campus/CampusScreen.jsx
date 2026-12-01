@@ -11,6 +11,7 @@ import { meetingText, rankClubs } from "../clubs/clubMatch.js";
 import { isSubscribed, subscribeAction, toggleSubscription } from "../clubs/newsletter.js";
 import { ConfirmSend } from "../connections/ConfirmSend.jsx";
 import { Ratings } from "../resources/Ratings.jsx";
+import { ReportWrongInfo, SessionTrust } from "../resources/Reports.jsx";
 import { CATEGORIES, categoryLabel, checkedLabel, filterOf, searchText, signInNeeded, siteUrl, stepsOf } from "../resources/resourceView.js";
 
 function SignInPill({ r }) {
@@ -29,6 +30,7 @@ function Detail({ r, profile, onProfile, onAsk, onClose }) {
       <p className="t-muted">{r.description}</p>
       <SignInPill r={r} />
       <Ratings itemId={r.id} name={r.name} profile={profile} onProfile={onProfile} />
+      <SessionTrust r={r} profile={profile} onProfile={onProfile} />
       <ShowOnMap locationId={r.locationId} where={r.location} />
       <h3 className="campus-how">How to get in</h3>
       <StepList steps={stepsOf(r)} />
@@ -52,6 +54,7 @@ function Detail({ r, profile, onProfile, onAsk, onClose }) {
         <span>{checkedLabel(r)}</span>
         <TextLink className="card-foot-end" onClick={() => onAsk(`How do I get into ${r.name}?`)}>Ask about this</TextLink>
       </div>
+      <ReportWrongInfo r={r} profile={profile} onProfile={onProfile} />
     </Card>
   );
 }

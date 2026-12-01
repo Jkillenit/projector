@@ -88,10 +88,10 @@ The last work before Demo Day. Each item is its own PR. When one merges, tick it
 
 - [x] Walkthrough: Play no longer crashes after a step with a photo, new step card, arrival, floor names (#238)
 - [x] Walk to class added to the demo path (step 6)
-- [ ] #4 Search works without the exact name (built in #21: check and close)
-- [ ] #31 The map knows the building names students use ("the Ferg", "NERB")
-- [ ] #7 Tutoring shows the last confirmed session, and a no-show report
-- [ ] #12 Report wrong info on a resource
+- [x] #4 Search works without the exact name (checked and closed)
+- [x] #31 The map knows the building names students use ("the Ferg", "the Rec", "The Joe")
+- [x] #7 Tutoring shows the last confirmed session, and a no-show report
+- [x] #12 Report wrong info on a resource
 - [ ] #189 Coleman Coliseum gets walls and a round roof
 - [ ] #190 Parking decks: a concrete top deck with stall lines
 - [ ] #35 My day: classes and sessions in order, and the gaps between them
