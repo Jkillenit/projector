@@ -103,6 +103,6 @@ The last work before Demo Day. Each item is its own PR. When one merges, tick it
 - [x] #36 Ideas that fit the gap between classes
 - [ ] Move the `v1.0-demo` tag to the final commit, so "Before you start" checks out this work
 
-Already shipped but still open on GitHub: #69, #129, #194, #199, #200 (and the rename, #74 and #90, needs a last check). Close them.
+Closed as shipped: #4, #7, #12, #31, #36, #74, #189, #199, #200. Still open, one piece left on each: #35 (pins and a line on the map), #190 (ramp towers), #69 (Jack's keyboard and screen reader check), #129 (numbers from a real phone), #194 (dormers and cupolas), #90 (the repo rename, #76).
 
 After Demo Day, roughly by value for the effort: dark theme map colors and roof labels (#192, #193), game day (#37, #128), time of day and moving people (#125, #127), checking the facts on all 20 resources (#22), the Ask follow-ups (#2, #5, #6), then the big ones: parking, buses and traffic (#39, #41, #42), the companion guide (#77 to #88), real floor plans (#55).
