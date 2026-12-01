@@ -14,7 +14,7 @@ const STEPS = [0.25, 0.5, 0.75, 1]; // a rounded roof is this many slopes, each 
 /**
  * The roof a building gets: "plain" (a flat top, as before), "flat" (a rim and rooftop units), "hip" or "round".
  * OSM's roof:shape wins. Untagged: big footprints and towers are flat, halls named like an arena are round, the rest are hipped.
- * b: { h, path, name, roofShape, plain }. plain: true keeps the flat top (parking decks, the quiet town off campus).
+ * b: { h, path, name, roofShape, plain, deck }. plain: true keeps the flat top (parking decks, the quiet town off campus).
  */
 export function roofOf(b) {
   if (!b || b.plain || !(b.h >= ROOF.min)) return "plain";
@@ -51,8 +51,8 @@ const lifted = (shapes, y0, trim) => shapes.map((s) => {
   return trim ? Object.assign(s, { uvs: s.uvs.map(() => 0), wallVerts: 0, wallIndices: 0, trim: true }) : s;
 });
 
-/** A flat roof: walls up to a light rim, the roof inside it, and a few units on top (seeded by id, never over the edge). */
-export function flatRoof(ring, h, id) {
+/** A flat roof: walls up to a light rim, the roof inside it, and a few units on top (seeded by id, never over the edge). Decks get no units (#190). */
+export function flatRoof(ring, h, id, units = true) {
   const inner = insetRing(ring, ROOF.parapet);
   if (!inner) return extrudeRings([ring], h);
   const top = h + ROOF.lip;
@@ -65,7 +65,7 @@ export function flatRoof(ring, h, id) {
   const zs = ring.map((p) => p[1]);
   const [x0, z0, w, d] = [Math.min(...xs), Math.min(...zs), Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)];
   const [ux, uz, uh] = ROOF.unit;
-  const want = Math.min(7, Math.max(2, Math.floor(ringArea(ring) / ROOF.unitEvery)));
+  const want = units ? Math.min(7, Math.max(2, Math.floor(ringArea(ring) / ROOF.unitEvery))) : 0;
   const placed = [];
   for (let k = 0; k < 40 && placed.length < want; k++) {
     const [x, z] = [x0 + (w * (seedOf(`${id}:x${k}`) % 1000)) / 1000, z0 + (d * (seedOf(`${id}:z${k}`) % 1000)) / 1000];
@@ -243,7 +243,8 @@ function wingRoof(box, h) {
 export function roofedShapes(b) {
   const rings = pathToRings(b?.path);
   const kind = roofOf(b);
-  if (kind === "plain") return extrudeRings(rings, b?.h);
+  // #190: a parking deck's top is a flat deck with a low wall (the light rim), and no rooftop units.
+  if (kind === "plain") return b?.deck && b.h >= ROOF.min ? rings.flatMap((ring) => flatRoof(ring, b.h, b.id, false)) : extrudeRings(rings, b?.h);
   return rings.flatMap((ring) => {
     if (kind === "flat") return flatRoof(ring, b.h, b.id);
     const smooth = simplify([...ring, ring[0]], ROOF.smooth).slice(0, -1);

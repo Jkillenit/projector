@@ -25,7 +25,7 @@ export function mergeBuildings(buildings, { quads = [] } = {}) {
   for (const b of buildings || []) {
     const wallPart = isDeck(b.name) ? decks : walls;
     const start = positions.length / 3;
-    const roofed = { ...b, plain: b.plain ?? (b.quiet || isDeck(b.name)) }; // #166: decks and the quiet town keep a flat top
+    const roofed = { ...b, plain: b.plain ?? (b.quiet || isDeck(b.name)), deck: !b.quiet && isDeck(b.name) }; // #166: decks and the quiet town keep a flat top
     for (const s of landmarkShapes(roofed) || [...roofedShapes(roofed), ...facadeShapes(roofed, quads)]) {
       const base = positions.length / 3;
       for (const v of s.positions) positions.push(v);

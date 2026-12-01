@@ -84,6 +84,12 @@ describe("roofedShapes", () => {
     for (const s of trim) for (let i = 0; i < s.positions.length; i += 3) expect(inRing([s.positions[i] * 0.999 + 0.05, s.positions[i + 2] * 0.999 + 0.03], ring)).toBe(true);
     expect(Math.max(...ys(shapes))).toBeCloseTo(12 + ROOF.lip + ROOF.unit[2]);
   });
+  it("gives a parking deck a flat top with a low rim and no rooftop units (#190)", () => {
+    const shapes = roofedShapes({ id: "deck", h: 12, path: path(rect(0, 0, 100, 60)), plain: true, deck: true });
+    expect(shapes.filter((s) => s.trim)).toHaveLength(1); // the rim only
+    expect(Math.max(...ys(shapes))).toBeCloseTo(12 + ROOF.lip);
+    expect(roofedShapes({ id: "town", h: 12, path: path(rect(0, 0, 100, 60)), plain: true }).some((s) => s.trim)).toBe(false); // other plain tops stay plain
+  });
   it("roofs the real campus: most halls get slopes, and every shape is sound", () => {
     const onCampus = insideOf(nature.campus);
     const halls = campus.buildings.filter((b) => onCampus(b.c) && roofOf(b) === "hip");

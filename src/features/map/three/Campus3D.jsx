@@ -11,7 +11,7 @@ import { BRICK, FIELD_LOOKS, fieldCanvas, meanTone, textureCanvas, TILE, worldUV
 import { groundShade, shaded } from "./shade.js";
 import { createStage, hasWebGL, loadThree, NO_LOAD, NO_WEBGL, token } from "./stage.js";
 import { fallLeaf, insideOf, placeTrees, seasonOf, seeded } from "./trees.js";
-import { roofOf } from "./roofs.js";
+import { ROOF, roofOf } from "./roofs.js";
 import { shadowOffset } from "./quality.js";
 import { IDLE, keep, perfLine, summarize } from "./perf.js";
 import { seedOf } from "../campusMap.js";
@@ -137,14 +137,16 @@ function setup(three, host, { buildings, center, mode: firstMode, nature, onPick
   {
     const order = GROUND_LAYERS.indexOf("pitch") + 0.5;
     const tracks = campus.areas.filter((a) => /track/i.test(a.name)).map((a) => pathToRings(a.path)[0]);
-    const all = markedFields(nature, { stadium: stadiumRing, tracks });
+    // #190: each deck's top gets the same stall rows as the lots, at its roof height (over the rim, see roofs.js flatRoof).
+    const deckTops = buildings.filter((b) => !b.quiet && isDeck(b.name) && b.h >= ROOF.min).flatMap((b) => parkingLots(b.path).map((f) => ({ ...f, y: b.h + ROOF.lip })));
+    const all = [...markedFields(nature, { stadium: stadiumRing, tracks }), ...deckTops];
     for (const look of FIELD_LOOKS) {
       const s = { positions: [], indices: [], uvs: [] };
       for (const f of all) {
         if (f.look !== look) continue;
         for (const shape of f.shape ? [f.shape] : extrudeRings([f.ring], 0.01, { walls: false })) {
           const base = s.positions.length / 3;
-          s.positions.push(...shape.positions);
+          s.positions.push(...(f.y ? shape.positions.map((v, k) => (k % 3 === 1 ? v + f.y : v)) : shape.positions));
           s.indices.push(...shape.indices.map((i) => base + i));
           s.uvs.push(...(f.uv || (f.frame ? fieldUV(shape.positions, f.frame, look) : new Array((shape.positions.length / 3) * 2).fill(0))));
         }
@@ -353,12 +355,13 @@ function setup(three, host, { buildings, center, mode: firstMode, nature, onPick
     const stone = new THREE.Color(token("--map-path")); // trim: columns and cornices (#130, #167), and deck concrete (#146): light stone, like the paths
     const slates = mesh === town ? ["--map-slate-1", "--map-slate-2", "--map-slate-3"].map(token) : [token("--map-context")];
     const pale = new THREE.Color(token("--map-context"));
+    const asphalt = new THREE.Color(token("--map-parking")); // #190: a deck's top is a parking surface, like the lots
     for (const o of owners) {
       const look = mesh === quiet ? {} : looks.get(o.id);
       const lit = o.id === picked ? on : o.id === hovered ? near : mesh === quiet ? pale : null;
       // #167: OSM's colour or our light walls first, then stone, then brick with a small tint of its own.
       const wall = lit || (look.wall === "stone" ? stone : look.wall ? color(look.wall, brick) : look.deck ? stone : look.landmark ? color(null, landmark) : color(null, brick).multiplyScalar(wallShade(o.id)));
-      const roof = lit || color(look.roof, look.flat ? pale.getStyle() : slates[roofTone(o.id, slates.length)]); // #166: big flat roofs are a light membrane
+      const roof = lit || (look.deck ? asphalt : color(look.roof, look.flat ? pale.getStyle() : slates[roofTone(o.id, slates.length)])); // #166: big flat roofs are a light membrane
       const trim = lit || stone;
       const flat = lit || pale; // #200: a flat roof inside a landmark with sloped roofs, like Gorgas's stacks
       for (let v = o.start; v < o.end; v++) (isTrim[v] ? trim : isRoof[v] ? (isFlat?.[v] ? flat : roof) : wall).toArray(attr.array, v * 3);

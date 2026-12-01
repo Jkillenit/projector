@@ -93,7 +93,7 @@ The last work before Demo Day. Each item is its own PR. When one merges, tick it
 - [x] #7 Tutoring shows the last confirmed session, and a no-show report
 - [x] #12 Report wrong info on a resource
 - [x] #189 Coleman Coliseum gets walls and a round roof
-- [ ] #190 Parking decks: a concrete top deck with stall lines
+- [x] #190 Parking decks: a concrete top deck with stall lines (ramp towers left for later)
 - [ ] #35 My day: classes and sessions in order, and the gaps between them
 - [ ] #36 Ideas that fit the gap between classes
 - [ ] Move the `v1.0-demo` tag to the final commit, so "Before you start" checks out this work
