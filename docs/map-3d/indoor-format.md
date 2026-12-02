@@ -52,6 +52,7 @@ Put `<name>.indoor.json` in the `indoor` folder in the app's data folder. Settin
 | `name` | string | Like `"Room 216"`. Optional, defaults to `Room <id>`. |
 | `outline` | list of points | The room's walls, 3 or more points. |
 | `door` | point | Where the door is. The route ends here. |
+| `kind` | string | Optional. `classroom`, `lecture`, `lab`, `office`, `restroom` or `storage`. It picks the furniture in the 3D walk. With no kind, a room of 30 m² or more is a classroom and a smaller one is an office. |
 
 ## Entrance
 
@@ -73,6 +74,8 @@ The building needs at least one entrance.
 | `name` | string | Like `"Stairs A"`. Optional, defaults to the id. |
 | `kind` | `"stairs"` or `"elevator"` | Step free routes use elevators only. |
 | `at` | point | Must be on a walk line on that floor (within 0.5 m). |
+| `outline` | list of points | Optional. The stairwell or elevator shaft, 3 or more points. With no outline, the 3D walk shows a sign post. |
+| `door` | point | Optional. Where the hall meets the stairwell or elevator. |
 
 A link that appears on only one floor is a problem.
 
@@ -119,7 +122,8 @@ This example has one floor, so the checker will say `Stairs A is only on one flo
 - A room with no number, no outline or no door. A room number used twice.
 - A walk line with under 2 points.
 - No entrance. An entrance or link with no place, or not on a walk line.
-- A link that is not stairs or an elevator, or is only on one floor.
+- A link that is not stairs or an elevator, or is only on one floor. A link outline or door that is not a shape or a point.
+- A room kind that is not on the list.
 - A landmark with no name or no place.
 
 ## Photo (#70)

@@ -1,0 +1,9 @@
+walker.glb and walker-skin.png come from "Animated Human" by Quaternius:
+https://opengameart.org/content/animated-human-low-poly
+
+License: CC0 1.0 Universal (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Changed for this app: converted from FBX to GLB with three.js, scaled to 1.75 m,
+only the Idle and Walk clips kept, texture left out of the GLB (walker-skin.png is
+the original ClothedLightSkin.png, applied in walker.js).

@@ -120,6 +120,16 @@
   --map-accent: var(--accent);
   --map-pick: #9E1B32;
   --map-hover: #C4485E;
+  /* Inside a building, in the 3D walk: plaster walls, vinyl halls, carpet, oak, blue gray seats. */
+  --walk-wall: #EEEAE3;
+  --walk-hall: #DCD7CF;
+  --walk-carpet: #7F8894;
+  --walk-wood: #B88B5F;
+  --walk-seat: #3F4C5F;
+  --walk-metal: #8B9097;
+  --walk-glass: #A8CADC;
+  --walk-door: #8F6A48;
+  --walk-board: #FBFBF8;
 }
 
 :root[data-theme="dark"] {
@@ -214,6 +224,15 @@
   --map-context: #232120;
   --map-roof: #5A626B;
   --map-brick: #7A4C40;
+  --walk-wall: #8E8880;
+  --walk-hall: #6C6760;
+  --walk-carpet: #4E5560;
+  --walk-wood: #7C5C3F;
+  --walk-seat: #2E3846;
+  --walk-metal: #6A6F76;
+  --walk-glass: #4F6F82;
+  --walk-door: #5E4630;
+  --walk-board: #C9C9C4;
   --map-tree: #4A7340;
   --map-trunk: #3D3029;
   --map-landmark: #8E3A48;

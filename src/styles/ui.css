@@ -1327,6 +1327,11 @@ details[open] > .asg-summary .asg-caret { transform: rotate(90deg); }
 .walk-options p { margin: 0; }
 .map-3d-label.walk-floor { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .map-3d-label.walk-goal { padding: 2px 8px; border-radius: var(--r-full); background: var(--accent); color: var(--on-fill); text-shadow: none; }
+.walk-ride { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 55%, transparent); pointer-events: none; animation: walk-ride-in 300ms ease-out; }
+.walk-ride p { margin: 0; padding: 12px 18px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-3); }
+@keyframes walk-ride-in { from { opacity: 0; } }
+.map-3d-label.walk-room { font-size: 12px; font-weight: 500; color: var(--muted); }
+.map-3d-label.walk-here { padding: 2px 8px; border-radius: var(--r-full); background: var(--good); color: var(--on-fill); text-shadow: none; }
 .walk-photo { display: block; width: 100%; max-height: 240px; object-fit: contain; border: 1px solid var(--border); border-radius: var(--r-md); }
 /* Floor plan importer (#62, dev only) */
 .plan-preview { display: block; width: 100%; max-width: 560px; aspect-ratio: 1; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md); }
@@ -1337,7 +1342,7 @@ details[open] > .asg-summary .asg-caret { transform: rotate(90deg); }
 .map-body.is-steps { grid-template-columns: minmax(0, 560px); }
 @media (max-width: 899px) {
   /* 3D map and walk controls: 44 px targets on touch screens (#69) */
-  .map-zoom .ui-btn--sm, .walk-head .ui-btn--sm, .walk-controls .ui-btn--sm { height: 44px; min-width: 44px; }
+  .map-zoom .ui-btn--sm, .walk-head .ui-btn--sm, .walk-controls .ui-btn--sm, .walk-where.ui-btn--sm { height: 44px; min-width: 44px; }
   .map-tools .ui-seg-btn, .walk-side .ui-seg-btn { height: 44px; }
 }
 .map-zoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; }

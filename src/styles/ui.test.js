@@ -70,3 +70,10 @@ describe("screens follow the design system", () => {
     expect(jsx().filter((f) => bad.test(readFileSync(f, "utf8")))).toEqual([]);
   });
 });
+
+describe("walk touch targets", () => {
+  it("Where am I? is 44 px tall on touch screens like the other walk buttons", () => {
+    const rule = rules.find((r) => r.sel.includes(".walk-controls .ui-btn--sm"));
+    expect(rule.sel).toContain(".walk-where");
+  });
+});

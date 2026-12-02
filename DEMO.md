@@ -25,8 +25,10 @@ Say the words in quotes. Tap the words in **bold**.
 6. **Her week, and walking to class.** Tap **Map** in the side menu, then **This week**. Under **Your week**, point to the **Free for 1 hr 45 min** box between ENGL 101 and PSY 101 (Tuesday and Thursday). It shows the walk to her next class and ideas that fit the gap: **Study at Gorgas Library** and **Eat at Bryant Dining Hall**, and on the day Resume Review Drop In is on, that event too. Tap **Study at Gorgas Library** and the map flies there. Tap **Reset** on the map to come back to Your week.
    "AL sees the gaps in her day and fills them with things that fit the time and the walk."
    In the map search, type `the Joe`: Sewell-Thomas Field comes up. AL knows the names students actually use.
-   Clear the search. Under **Your week**, find MATH 126 in Demo Hall 216 and tap **Walk me to Room 216**. Tap **Start walking**. The marker goes in the North door, up Stairs A, and stops at Room 216. The route turns green behind her, and the card says **You're there**.
-   "Campus maps stop at the front door. AL walks her to the room, step by step. Tap **Step free** and the route uses the elevator instead."
+   Clear the search. Under **Your week**, find MATH 126 in Demo Hall 216 and tap **Walk me to Room 216**. Tap **Start walking**. A person walks in the North door, down the hall past the classrooms and the vending machines, and takes Stairs A (a card says **Taking Stairs A up to Floor 2**). Then they walk into Room 216, and the card says **You're there**.
+   "Campus maps stop at the front door. AL walks her to the room, step by step."
+   Tap **Where am I?** The floors pull apart, and a **You are here** pin shows her on Floor 2, with every room named. Pick **Follow** to go back. Tap **Step free** and walk it again: this time the route uses the elevator.
+   "If she gets lost, the whole building is one tap away."
    Then tap **Back to map**.
 7. **Campus.** Tap **Campus**. Tap **Writing center**: it shows "4.7 out of 5 from 3 ratings (demo ratings, made up)" and "Last confirmed session: 4 days ago". Tap **Rate it**, pick **5**, tap **Save**. It becomes 4.8 from 4. At the bottom of the card, **Report wrong info** lets her flag a wrong hour or link, saved on her computer. Scroll to **Clubs that fit you**. On **Midnight Coders**, tap **Subscribe to newsletter**. The confirm box shows exactly what would be sent (her email and phone). Tap **Subscribe**. It says **Subscribed**.
    "Nothing leaves without her tap, and she sees every word that would go."
@@ -50,7 +52,7 @@ After the demo: **Profile**, **Reset demo data**, **Yes, reset the demo**.
 | Map | Real campus shapes from OpenStreetMap. Pins come from the demo data | Same map, real pins |
 | Free time and ideas | Real math on the demo schedule: straight-line walks at 80 m a minute. Ideas are a hand-picked list of libraries and dining halls, plus demo events | Same, with your real schedule and UA's events |
 | Tutoring no-shows | Made up (`src/demo/session_reports.json`). Your reports stay in this browser | Would need a shared server, like ratings |
-| Walk to class (inside a building) | Demo Hall is a made-up building with made-up floors and photos | A real building's floor plan, once UA shares one (#55) |
+| Walk to class (inside a building) | Demo Hall is a made-up building with made-up floors and photos. The person is a free (CC0) model by Quaternius | A real building's floor plan, once UA shares one (#55) |
 
 All demo data added for Demo Day is in one file: `src/demo/demo-day.seed.json` (tutoring, ratings, sample contact details). It is marked `"demo": true`.
 

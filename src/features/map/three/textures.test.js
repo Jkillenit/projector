@@ -19,6 +19,6 @@ describe("worldUV", () => {
   });
 
   it("has a tile size for every texture", () => {
-    for (const kind of ["grass", "asphalt", "concrete", "water", "roof"]) expect(TILE[kind]).toBeGreaterThan(0);
+    for (const kind of ["grass", "asphalt", "concrete", "water", "roof", "carpet", "tile"]) expect(TILE[kind]).toBeGreaterThan(0);
   });
 });
