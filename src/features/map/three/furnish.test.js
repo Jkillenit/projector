@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { furnish, kindOf } from "./furnish.js";
+import { FOOTPRINT, furnish, kindOf } from "./furnish.js";
 import { inRing } from "./extrude.js";
 import demoHall from "../../../demo/indoor/demo-hall.indoor.json";
 
@@ -36,5 +36,36 @@ describe("kindOf", () => {
   it("defaults by size", () => {
     expect(kindOf({ outline: [[0, 0], [6, 0], [6, 4], [0, 4]] })).toBe("office");
     expect(kindOf({ outline: [[0, 0], [14, 0], [14, 10], [0, 10]] })).toBe("classroom");
+  });
+});
+
+// Each piece's outline, from its size (FOOTPRINT: [along its heading, across]) and where it faces.
+const corners = (item) => {
+  const [fx, fz] = FOOTPRINT[item.type];
+  const [hx, hz] = [fx / 2, (item.width ?? fz) / 2];
+  const [c, s] = [Math.cos(item.heading), Math.sin(item.heading)];
+  return [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [item.at[0] + c * hx * a - s * hz * b, item.at[1] + s * hx * a + c * hz * b]);
+};
+
+describe("furniture footprints", () => {
+  it("lab tables stay inside Room 101", () => {
+    const items = furnish({ ...room("101"), kind: "lab" });
+    expect(items.some((i) => i.type === "table")).toBe(true);
+    for (const item of items) for (const p of corners(item)) expect(inRing(p, room("101").outline)).toBe(true);
+  });
+
+  it("nothing pokes out of an L shaped room, whatever its kind", () => {
+    const outline = [[0, 0], [10, 0], [10, 4], [4, 4], [4, 10], [0, 10]];
+    for (const kind of ["classroom", "lecture", "lab", "office", "restroom"]) {
+      for (const item of furnish({ id: "L1", kind, outline, door: [2, 10] })) {
+        for (const p of corners(item)) expect(inRing(p, outline), `${kind} ${item.type}`).toBe(true);
+      }
+    }
+  });
+
+  it("the board fits its front wall", () => {
+    const short = { id: "S", kind: "classroom", outline: [[0, 0], [2, 0], [2, 8], [0, 8]], door: [1, 8] };
+    const board = furnish(short).find((i) => i.type === "board");
+    expect(board.width).toBeLessThanOrEqual(2);
   });
 });

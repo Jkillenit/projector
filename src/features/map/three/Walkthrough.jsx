@@ -3,9 +3,8 @@ import { Button, Card, Chip, Segmented } from "../../../components/ui/index.jsx"
 import { loadJson, saveJson } from "../../../lib/storage.js";
 import { buildGraph, route } from "../indoor/route.js";
 import { feet, steps as stepsOf } from "../indoor/steps.js";
-import { fromOutside, transitions, walkLine } from "./walkPath.js";
+import { fromOutside, OUTSIDE, throughShafts, transitions, walkLine } from "./walkPath.js";
 import { hasWebGL, loadThree, NO_LOAD, NO_WEBGL } from "./stage.js";
-import { OUTSIDE, setup } from "./walkScene.js";
 import { viewFrom } from "./walkView.js";
 
 const PAUSE_MS = 700; // between steps while playing
@@ -45,8 +44,9 @@ export function Walkthrough({ indoor, roomId, onClose }) {
   // The real building (spread 1, feet on the floor), starting just outside the door. Rides move with the outside stretch.
   const { line, rides } = useMemo(() => {
     if (!walk.points.length) return { line: null, rides: [] };
-    const base = walkLine(walk, list, indoor, 1, 0);
-    return { line: fromOutside(base, OUTSIDE), rides: transitions(walk, base).map((r) => ({ ...r, s0: r.s0 + OUTSIDE, s1: r.s1 + OUTSIDE })) };
+    const through = throughShafts(walk, indoor); // in the stairwell or elevator door, and out again upstairs
+    const base = walkLine(through, list, indoor, 1, 0);
+    return { line: fromOutside(base, OUTSIDE), rides: transitions(through, base).map((r) => ({ ...r, s0: r.s0 + OUTSIDE, s1: r.s1 + OUTSIDE })) };
   }, [walk, list, indoor]);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -67,8 +67,7 @@ export function Walkthrough({ indoor, roomId, onClose }) {
   };
   const whereAmI = () => {
     focusWalker.current = true;
-    if (view === "building") scene.current?.setView("building", { focus: true });
-    else setView("building"); // not saved: next time opens in the view you picked
+    setView("building"); // not saved: next time opens in the view you picked
   };
   const [ride, setRide] = useState(null);
 
@@ -76,8 +75,9 @@ export function Walkthrough({ indoor, roomId, onClose }) {
     let gone = false;
     setReady(false);
     if (stepsOnly) return undefined;
-    loadThree({ gltf: true })
-      .then((three) => {
+    // The scene code loads with three, so the 2D map does not carry it.
+    Promise.all([loadThree({ gltf: true }), import("./walkScene.js")])
+      .then(([three, { setup }]) => {
         if (gone) return;
         scene.current = setup(three, host.current, { indoor, roomId, onRide: setRide });
         setReady(true);
@@ -184,7 +184,7 @@ export function Walkthrough({ indoor, roomId, onClose }) {
                 )}
                 <Button size="sm" aria-label="Next step" disabled={at >= last} onClick={() => jump(at + 1)}>Next</Button>
               </div>
-              {!stepsOnly && view === "follow" ? <Button size="sm" onClick={whereAmI}>Where am I?</Button> : null}
+              {!stepsOnly && view === "follow" ? <Button size="sm" className="walk-where" onClick={whereAmI}>Where am I?</Button> : null}
             </div>
             <StepPhoto photo={list[at]?.photo} />
             <ol className="walk-steps">

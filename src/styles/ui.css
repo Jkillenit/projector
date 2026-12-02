@@ -1342,7 +1342,7 @@ details[open] > .asg-summary .asg-caret { transform: rotate(90deg); }
 .map-body.is-steps { grid-template-columns: minmax(0, 560px); }
 @media (max-width: 899px) {
   /* 3D map and walk controls: 44 px targets on touch screens (#69) */
-  .map-zoom .ui-btn--sm, .walk-head .ui-btn--sm, .walk-controls .ui-btn--sm { height: 44px; min-width: 44px; }
+  .map-zoom .ui-btn--sm, .walk-head .ui-btn--sm, .walk-controls .ui-btn--sm, .walk-where.ui-btn--sm { height: 44px; min-width: 44px; }
   .map-tools .ui-seg-btn, .walk-side .ui-seg-btn { height: 44px; }
 }
 .map-zoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; }

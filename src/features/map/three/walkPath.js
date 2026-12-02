@@ -1,6 +1,9 @@
 // Pure: a building's route and steps as a 3D line for the walkthrough (#67). Does not import three.
 import { toCampus } from "../indoor/indoorData.js";
 
+/** Meters the walk starts outside the door. */
+export const OUTSIDE = 2;
+
 /** Floors are drawn this many floor heights apart, so both ends of a route that changes floors show. */
 export const SPREAD = 3;
 const LIFT = 0.6; // the route line floats this far over the floor
@@ -89,4 +92,35 @@ export function fromOutside(line, meters) {
     total: line.total + meters,
     stepEnds: line.stepEnds.map((d) => d + meters),
   };
+}
+
+/**
+ * The route with a walk in through each stairwell or elevator door to the middle of the shaft, and out again on the new floor,
+ * for links that have an outline and a door. The ride itself is then inside the shaft. Other routes come back unchanged.
+ * Keeps the route's own point objects (steps find their points by identity); points between floors of one ride are left out.
+ */
+export function throughShafts(route, indoor) {
+  const pts = route?.points || [];
+  const shaft = (level, id) => {
+    const l = indoor.floors.find((f) => f.level === level)?.links?.find((k) => k.id === id);
+    if (!Array.isArray(l?.outline) || !Array.isArray(l?.door)) return null;
+    return { door: l.door, mid: l.outline.reduce(([x, y], [a, b]) => [x + a / l.outline.length, y + b / l.outline.length], [0, 0]) };
+  };
+  const out = [];
+  let changed = false;
+  for (let i = 0; i < pts.length; i++) {
+    out.push(pts[i]);
+    if (!pts[i + 1] || pts[i + 1].floor === pts[i].floor) continue;
+    let end = i + 1;
+    while (end + 1 < pts.length && pts[end + 1].floor !== pts[end].floor) end++;
+    const link = pts[i].link || pts[i + 1].link;
+    const ride = pts.slice(i, end + 1).map((p) => shaft(p.floor, link?.id));
+    if (!ride.every(Boolean)) continue;
+    changed = true;
+    out.push({ at: ride[0].door, floor: pts[i].floor });
+    pts.slice(i, end + 1).forEach((p, k) => out.push({ at: ride[k].mid, floor: p.floor, link }));
+    out.push({ at: ride.at(-1).door, floor: pts[end].floor }, pts[end]);
+    i = end;
+  }
+  return changed ? { ...route, points: out } : route;
 }

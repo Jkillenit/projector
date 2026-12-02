@@ -4,10 +4,10 @@
 export const CHASE = { back: 6, up: 7, ahead: 2 }; // steep enough to see into rooms over 3 m walls
 const CHEST = 1.2; // the camera looks at this height over the floor
 
-/** Camera place and look point for a pose from poseAt: { position: [x, y, z], target: [x, y, z] }. */
-export function chasePose({ at: [x, y, z], heading }, { back, up, ahead } = CHASE) {
+/** Camera place and look point for a pose from poseAt: { position: [x, y, z], target: [x, y, z] }. zoom scales the distance (scroll or pinch). */
+export function chasePose({ at: [x, y, z], heading }, { back, up, ahead } = CHASE, zoom = 1) {
   const [dx, dz] = [Math.cos(heading), Math.sin(heading)];
-  return { position: [x - dx * back, y + up, z - dz * back], target: [x + dx * ahead, y + CHEST, z + dz * ahead] };
+  return { position: [x - dx * back * zoom, y + up * zoom, z - dz * back * zoom], target: [x + dx * ahead, y + CHEST, z + dz * ahead] };
 }
 
 const side = (a, b, p) => Math.sign((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]));

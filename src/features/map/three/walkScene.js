@@ -7,12 +7,10 @@ import { textureCanvas, TILE, worldUV } from "./textures.js";
 import { wallRuns } from "./walls.js";
 import { ringArea } from "./extrude.js";
 import { furnish, kindOf } from "./furnish.js";
-import { blocking, chasePose } from "./chase.js";
+import { blocking, CHASE, chasePose } from "./chase.js";
 import { labelBox, thinLabels } from "./labels.js";
 import { isReducedMotion } from "../../../shell/motion.js";
 
-/** Meters the walk starts outside the door. */
-export const OUTSIDE = 2;
 const WALL_H = 3; // wall height, no ceilings so the camera sees in from above
 const WALL_T = 0.15; // inner wall thickness
 const OUTER_T = 0.25;
@@ -132,6 +130,7 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
     mat.goal.color.set(token("--accent"));
     mat.route.color.set(token("--support-fill"));
     mat.marker.color.set(token("--good"));
+    for (const one of signs) paintSign(one);
   }
 
   /** A slab of ground with tiles by world size. */
@@ -151,23 +150,30 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
     mesh.castShadow = mesh.receiveShadow = true;
     return mesh;
   };
-  /** A flat sign with text on it. Painted once in the theme it opened in. */
-  const sign = (text, w, h, { bg = token("--walk-seat"), fg = token("--walk-board") } = {}) => {
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = Math.round((256 * h) / w);
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = fg;
-    ctx.font = `bold ${Math.round(c.height * 0.5)}px sans-serif`;
+  /** A flat sign with text on it, in token colors. theme() paints it again when the theme changes. */
+  const signs = [];
+  const paintSign = ({ canvas, texture, text, bg, fg }) => {
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = token(bg);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = token(fg);
+    ctx.font = `bold ${Math.round(canvas.height * 0.5)}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, c.width / 2, c.height / 2, c.width * 0.9);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    textures.push(t);
-    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width * 0.9);
+    texture.needsUpdate = true;
+  };
+  const sign = (text, w, h, { bg = "--walk-seat", fg = "--walk-board" } = {}) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = Math.round((256 * h) / w);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    textures.push(texture);
+    const one = { canvas, texture, text, bg, fg };
+    signs.push(one);
+    paintSign(one);
+    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }));
   };
   const facing = (mesh, [nx, nz]) => { mesh.rotation.y = Math.atan2(nx, nz); return mesh; }; // a plane faces +z
   const label = (text, cls) => {
@@ -317,11 +323,11 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
     for (const link of list(floor.links)) {
       const name = link.name || link.id;
       if (Array.isArray(link.outline) && Array.isArray(link.door)) {
-        doorway(link.door, link.outline, { leaf: link.kind === "elevator" ? "metal" : "open", plaque: sign(name, 0.5, 0.2) });
+        doorway(link.door, link.outline, { leaf: link.kind === "elevator" ? "none" : "open", plaque: sign(name, 0.5, 0.2) }); // elevator doors stand open, so the walker steps in
         const above = indoor.floors.some((f) => f.level > floor.level && list(f.links).some((l) => l.id === link.id));
         if (link.kind === "stairs" && above) flight(link, group);
       } else {
-        const s = sign(name, 1.2, 0.3, { bg: token("--support-fill") });
+        const s = sign(name, 1.2, 0.3, { bg: "--support-fill" });
         const [x, z] = P(link.at);
         s.position.set(x, 2.5, z);
         group.add(s);
@@ -331,7 +337,10 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
     // Furniture and landmark props, drawn in batches.
     const batch = new Map();
     for (const room of list(floor.rooms)) {
-      for (const item of furnish(room)) pieces(PARTS[item.type], P(item.at), item.heading + rot, batch);
+      for (const item of furnish(room)) {
+        const parts = item.type === "board" ? PARTS.board.map((p) => ({ ...p, size: [p.size[0], p.size[1], item.width] })) : PARTS[item.type];
+        pieces(parts, P(item.at), item.heading + rot, batch);
+      }
     }
 
     // Landmarks: a prop facing the nearest hall, or a hanging sign.
@@ -423,8 +432,16 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
   let walkerAt = null;
   let touching = false;
   let touched = 0;
+  let zoom = 1; // Follow: scroll or pinch changes how far back the camera sits, and it stays that way
+  const CHASE_REACH = Math.hypot(CHASE.back + CHASE.ahead, CHASE.up - 1.2); // camera to look point at zoom 1
   controls.addEventListener("start", () => { touching = true; settling = false; });
-  controls.addEventListener("end", () => { touching = false; touched = performance.now(); });
+  controls.addEventListener("end", () => {
+    touching = false;
+    touched = performance.now();
+    if (view === "follow") zoom = Math.min(5, Math.max(0.3, camera.position.distanceTo(controls.target) / CHASE_REACH));
+  });
+  const onKey = () => { touched = performance.now(); }; // arrow keys pan the camera with no start or end event
+  host.addEventListener("keydown", onKey);
 
   const youAreHere = label("You are here", "walk-here is-on");
   add(youAreHere.obj);
@@ -511,7 +528,7 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
     north.obj.position.set(cx, floorY(levels.at(-1), indoor, spread) + WALL_H + 1, z0 - 1); // above the top floor's north edge (campus north is -z)
 
     if (view === "follow" && pose && !touching && performance.now() - touched > HANDS_OFF_MS) {
-      const want = chasePose({ at, heading: pose.heading });
+      const want = chasePose({ at, heading: pose.heading }, CHASE, zoom);
       camera.position.lerp(new THREE.Vector3(...want.position), k ?? FOLLOW);
       controls.target.lerp(new THREE.Vector3(...want.target), k ?? FOLLOW);
       controls.update();
@@ -617,6 +634,7 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
     dispose() {
       disposed = true;
       cancelAnimationFrame(frame);
+      host.removeEventListener("keydown", onKey);
       person?.dispose();
       route?.geometry.dispose();
       for (const m of Object.values(mat)) m.dispose();

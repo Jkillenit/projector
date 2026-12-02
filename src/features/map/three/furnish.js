@@ -2,8 +2,13 @@
 import { inRing, ringArea } from "./extrude.js";
 import { ROOM_KINDS } from "../indoor/indoorData.js";
 
-const WALL_GAP = 0.6; // nothing closer than this to a wall
-const DOOR_CLEAR = 1.2; // or to the door
+const WALL_GAP = 0.6; // rows and columns start this far from the walls
+const EDGE_GAP = 0.1; // no corner of a piece closer than this to a wall
+const DOOR_CLEAR = 1.2; // no piece's middle closer than this to the door
+const BOARD_MAX = 3;
+
+/** Each piece's size on the floor, meters: [along the way it faces, across]. The board's width comes with the item. */
+export const FOOTPRINT = { desk: [0.5, 0.7], chair: [0.42, 0.42], table: [1, 2], lectern: [0.5, 0.6], sink: [0.55, 0.6], board: [0.03, BOARD_MAX] };
 const CLASSROOM_M2 = 30; // a room with no kind this big is a classroom, smaller an office
 
 /** The room's kind: its own if it has a known one, else a classroom or office by size. */
@@ -23,6 +28,7 @@ function edgeDist(p, a, b) {
 /**
  * The room's furniture: [{ type, at: [x, y], heading }]. heading is the way the piece faces, atan2(dy, dx) in plan meters.
  * Desks and chairs face the front: the wall whose middle is farthest from the door. The board and lectern face the room.
+ * Every corner of every piece stays inside the room (the board carries its own width, to fit its wall).
  */
 export function furnish(room) {
   const ring = room?.outline;
@@ -31,7 +37,12 @@ export function furnish(room) {
   if (kind === "storage") return [];
 
   const edges = ring.map((a, i) => [a, ring[(i + 1) % ring.length]]);
-  const fits = (p) => inRing(p, ring) && edges.every(([a, b]) => edgeDist(p, a, b) >= WALL_GAP - 1e-9) && len(sub(p, room.door)) > DOOR_CLEAR;
+  const fits = (p, type, heading) => {
+    const [hx, hz] = FOOTPRINT[type].map((v) => v / 2);
+    const [c, s] = [Math.cos(heading), Math.sin(heading)];
+    const corners = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [p[0] + c * hx * a - s * hz * b, p[1] + s * hx * a + c * hz * b]);
+    return len(sub(p, room.door)) > DOOR_CLEAR && corners.every((q) => inRing(q, ring) && edges.every(([a, b]) => edgeDist(q, a, b) >= EDGE_GAP));
+  };
   const mid = ([a, b]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const [fa, fb] = edges.reduce((best, e) => (len(sub(mid(e), room.door)) > len(sub(mid(best), room.door)) ? e : best));
   const u = sub(fb, fa).map((v) => v / len(sub(fb, fa))); // along the front wall
@@ -52,26 +63,26 @@ export function furnish(room) {
   };
   const frontPieces = () => {
     const m = len(sub(fb, fa)) / 2; // the front wall's middle, not the room's: in an L shaped room those differ
-    out.push({ type: "board", at: at(m, 0.1), heading: faceRoom });
-    if (fits(at(m, 1))) out.push({ type: "lectern", at: at(m, 1), heading: faceRoom });
+    out.push({ type: "board", at: at(m, 0.1), heading: faceRoom, width: Math.min(BOARD_MAX, len(sub(fb, fa)) - 0.4) });
+    if (fits(at(m, 1), "lectern", faceRoom)) out.push({ type: "lectern", at: at(m, 1), heading: faceRoom });
   };
 
   if (kind === "classroom" || kind === "lecture") {
     frontPieces();
     grid(2.5, kind === "lecture" ? 1.0 : 1.2, 0.9, (s, d) => {
       const [desk, chair] = [at(s, d), at(s, d + 0.5)];
-      if (fits(desk) && fits(chair)) out.push({ type: "desk", at: desk, heading: faceFront }, { type: "chair", at: chair, heading: faceFront });
+      if (fits(desk, "desk", faceFront) && fits(chair, "chair", faceFront)) out.push({ type: "desk", at: desk, heading: faceFront }, { type: "chair", at: chair, heading: faceFront });
     });
   } else if (kind === "lab") {
     frontPieces();
-    grid(2.5, 2.0, 2.5, (s, d) => fits(at(s, d)) && out.push({ type: "table", at: at(s, d), heading: faceFront }));
+    grid(2.5, 2.0, 2.5, (s, d) => fits(at(s, d), "table", faceFront) && out.push({ type: "table", at: at(s, d), heading: faceFront }));
   } else if (kind === "office") {
     const [desk, chair] = [center, [center[0] - n[0] * 0.6, center[1] - n[1] * 0.6]];
-    if (fits(desk) && fits(chair)) out.push({ type: "desk", at: desk, heading: faceFront }, { type: "chair", at: chair, heading: faceFront });
+    if (fits(desk, "desk", faceFront) && fits(chair, "chair", faceFront)) out.push({ type: "desk", at: desk, heading: faceFront }, { type: "chair", at: chair, heading: faceFront });
   } else if (kind === "restroom") {
     for (let s = u0 + WALL_GAP; s <= u1 - WALL_GAP + 1e-9; s += 0.8) {
       const p = at(s, WALL_GAP);
-      if (fits(p)) out.push({ type: "sink", at: p, heading: faceRoom });
+      if (fits(p, "sink", faceRoom)) out.push({ type: "sink", at: p, heading: faceRoom });
     }
   }
   return out;

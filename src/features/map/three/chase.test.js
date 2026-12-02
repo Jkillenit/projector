@@ -31,3 +31,12 @@ describe("blocking", () => {
     expect(blocking([{ a: [-5, 2], b: [0, 2] }], camera, walker)).toEqual(new Set());
   });
 });
+
+describe("chasePose zoom", () => {
+  it("keeps the angle and scales the distance", () => {
+    const { position, target } = chasePose({ at: [0, 0, 0], heading: 0 }, CHASE, 2);
+    expect(position[0]).toBeCloseTo(-12);
+    expect(position[1]).toBeCloseTo(14);
+    expect(target[0]).toBeCloseTo(2);
+  });
+});
