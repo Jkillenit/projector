@@ -1,7 +1,7 @@
 // Pure: the follow camera behind the walker, and which walls would hide the walker from it. Does not import three.
 
 /** Meters behind and above the walker the camera sits, and how far past the walker it looks. */
-export const CHASE = { back: 7, up: 5.5, ahead: 2 };
+export const CHASE = { back: 6, up: 7, ahead: 2 }; // steep enough to see into rooms over 3 m walls
 const CHEST = 1.2; // the camera looks at this height over the floor
 
 /** Camera place and look point for a pose from poseAt: { position: [x, y, z], target: [x, y, z] }. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { floorY, pointAt, poseAt, to3d, transitions, walkLine, SPREAD } from "./walkPath.js";
+import { floorY, fromOutside, pointAt, poseAt, to3d, transitions, walkLine, SPREAD } from "./walkPath.js";
 import { buildGraph, route } from "../indoor/route.js";
 import { steps } from "../indoor/steps.js";
 import demoHall from "../../../demo/indoor/demo-hall.indoor.json";
@@ -104,5 +104,21 @@ describe("transitions", () => {
   it("is empty on one floor", () => {
     const r = route(graph, undefined, "101");
     expect(transitions(r, walkLine(r, steps(r, demoHall), demoHall))).toEqual([]);
+  });
+});
+
+describe("fromOutside", () => {
+  const line = { points: [[0, 0, 0], [0, 0, 10]], floors: [1, 1], at: [0, 10], total: 10, stepEnds: [0, 10] };
+  it("starts the walk outside the door, facing in", () => {
+    const out = fromOutside(line, 2);
+    expect(out.points).toEqual([[0, 0, -2], [0, 0, 0], [0, 0, 10]]);
+    expect(out.floors).toEqual([1, 1, 1]);
+    expect(out.at).toEqual([0, 2, 12]);
+    expect(out.total).toBe(12);
+    expect(out.stepEnds).toEqual([2, 12]); // "Go in the door" ends at the door
+  });
+  it("leaves a one point line alone", () => {
+    const one = { points: [[1, 0, 1]], floors: [1], at: [0], total: 0, stepEnds: [0] };
+    expect(fromOutside(one, 2)).toBe(one);
   });
 });

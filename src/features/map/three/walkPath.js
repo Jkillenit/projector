@@ -74,3 +74,19 @@ export function transitions(route, line) {
   }
   return out;
 }
+
+/** The line with a first stretch `meters` long outside the door, so the walk starts outside and walks in. Step ends move with it. */
+export function fromOutside(line, meters) {
+  const [p, q] = line.points;
+  const run = q && Math.hypot(q[0] - p[0], q[2] - p[2]);
+  if (!run) return line;
+  const out = [p[0] - ((q[0] - p[0]) / run) * meters, p[1], p[2] - ((q[2] - p[2]) / run) * meters];
+  return {
+    ...line,
+    points: [out, ...line.points],
+    floors: [line.floors[0], ...line.floors],
+    at: [0, ...line.at.map((d) => d + meters)],
+    total: line.total + meters,
+    stepEnds: line.stepEnds.map((d) => d + meters),
+  };
+}

@@ -3,9 +3,9 @@ import { Button, Card, Chip, Segmented } from "../../../components/ui/index.jsx"
 import { loadJson, saveJson } from "../../../lib/storage.js";
 import { buildGraph, route } from "../indoor/route.js";
 import { feet, steps as stepsOf } from "../indoor/steps.js";
-import { walkLine } from "./walkPath.js";
+import { fromOutside, transitions, walkLine } from "./walkPath.js";
 import { hasWebGL, loadThree, NO_LOAD, NO_WEBGL } from "./stage.js";
-import { setup } from "./walkScene.js";
+import { OUTSIDE, setup } from "./walkScene.js";
 
 const PAUSE_MS = 700; // between steps while playing
 const READ_MS = 2500; // between steps while playing with steps only, time to read
@@ -40,7 +40,12 @@ export function Walkthrough({ indoor, roomId, onClose }) {
   const [door, setDoor] = useState(undefined); // entrance id; undefined is the main door
   const walk = useMemo(() => route(graph, door, roomId, { stepFree }), [graph, door, roomId, stepFree]);
   const list = useMemo(() => stepsOf(walk, indoor), [walk, indoor]);
-  const line = useMemo(() => (walk.points.length ? walkLine(walk, list, indoor) : null), [walk, list, indoor]);
+  // The real building (spread 1, feet on the floor), starting just outside the door. Rides move with the outside stretch.
+  const { line, rides } = useMemo(() => {
+    if (!walk.points.length) return { line: null, rides: [] };
+    const base = walkLine(walk, list, indoor, 1, 0);
+    return { line: fromOutside(base, OUTSIDE), rides: transitions(walk, base).map((r) => ({ ...r, s0: r.s0 + OUTSIDE, s1: r.s1 + OUTSIDE })) };
+  }, [walk, list, indoor]);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false);
@@ -62,13 +67,16 @@ export function Walkthrough({ indoor, roomId, onClose }) {
     let gone = false;
     setReady(false);
     if (stepsOnly) return undefined;
-    loadThree()
+    loadThree({ gltf: true })
       .then((three) => {
         if (gone) return;
         scene.current = setup(three, host.current, { indoor, roomId });
         setReady(true);
       })
-      .catch(() => !gone && setNote(`${NO_LOAD} Here are the steps.`));
+      .catch((err) => {
+        console.error("The 3D walk did not load.", err);
+        if (!gone) setNote(`${NO_LOAD} Here are the steps.`);
+      });
     return () => {
       gone = true;
       scene.current?.dispose();
@@ -83,8 +91,8 @@ export function Walkthrough({ indoor, roomId, onClose }) {
     setPlaying(false);
   }, [line]);
   useEffect(() => {
-    if (ready) scene.current?.setLine(line);
-  }, [ready, line]);
+    if (ready) scene.current?.setLine(line, rides);
+  }, [ready, line, rides]);
 
   // Move to the current step; while playing, go on to the next one. Steps only has no marker, so it just waits.
   useEffect(() => {

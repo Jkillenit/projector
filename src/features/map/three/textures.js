@@ -2,7 +2,7 @@
 // tints, so light and dark themes both work. worldUV is pure; the painters need a DOM canvas and run only in the scene.
 
 /** Meters one tile covers. Tiles repeat by world size, so a big lawn is not stretched. */
-export const TILE = { grass: 32, asphalt: 12, concrete: 6, water: 40, roof: 10 };
+export const TILE = { grass: 32, asphalt: 12, concrete: 6, water: 40, roof: 10, carpet: 4, tile: 2.4 };
 
 /** One brick tile is one window bay wide and one floor tall (3.5 m, the floor height heightOf uses), so windows sit in rows by floor. */
 export const BRICK = { bay: 4, floor: 3.5 };
@@ -132,6 +132,34 @@ const PAINT = {
     ctx.fillStyle = "rgb(235,235,235)";
     ctx.fillRect(0, 80, 10, SIZE - 80);
     ctx.fillRect(SIZE - 10, 80, 10, SIZE - 80);
+  },
+  carpet(ctx, rand) {
+    // Fine loop pile: tight noise with faint diagonal rows, so it reads as carpet up close and flat from far.
+    noise(ctx, rand, 205, 245);
+    ctx.fillStyle = "rgba(170,170,170,0.18)";
+    for (let k = -SIZE; k < SIZE; k += 8) {
+      ctx.save();
+      ctx.translate(k, 0);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(0, 0, 2, SIZE * 1.5);
+      ctx.restore();
+    }
+  },
+  tile(ctx, rand) {
+    // Vinyl floor tiles 30 cm square: eight across a 2.4 m tile, each a slightly different gray, thin grout lines.
+    const n = 8, s = SIZE / n;
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const g = 232 + rand() * 18;
+        ctx.fillStyle = `rgb(${g},${g},${g})`;
+        ctx.fillRect(x * s, y * s, s, s);
+      }
+    }
+    ctx.fillStyle = "rgb(205,205,205)";
+    for (let k = 0; k < SIZE; k += s) {
+      ctx.fillRect(k, 0, 1, SIZE);
+      ctx.fillRect(0, k, SIZE, 1);
+    }
   },
   roof(ctx, rand) {
     noise(ctx, rand, 222, 255);
