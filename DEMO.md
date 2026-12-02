@@ -103,7 +103,7 @@ The last work before Demo Day. Each item is its own PR. When one merges, tick it
 - [x] #190 Parking decks: a concrete top deck with stall lines (ramp towers left for later)
 - [x] #35 My day: the free time and the walk between classes, in Your day (numbered pins and a line on the map left for later)
 - [x] #36 Ideas that fit the gap between classes
-- [ ] Move the `v1.0-demo` tag to the final commit, so "Before you start" checks out this work
+- [x] Move the `v1.0-demo` tag to the final commit, so "Before you start" checks out this work (now includes the building walk, #246)
 
 Closed as shipped: #4, #7, #12, #31, #36, #74, #189, #199, #200. Still open, one piece left on each: #35 (pins and a line on the map), #190 (ramp towers), #69 (Jack's keyboard and screen reader check), #129 (numbers from a real phone), #194 (dormers and cupolas), #90 (the repo rename, #76).
 
