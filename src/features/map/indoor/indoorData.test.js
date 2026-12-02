@@ -78,6 +78,17 @@ describe("checkIndoor", () => {
     expect(problemsOf((d) => { d.floors[0].links[0].kind = "ramp"; })).toEqual(["Stairs A is not stairs or an elevator"]);
   });
 
+  it("checks a room's kind when it has one", () => {
+    expect(problemsOf((d) => { d.floors[0].rooms[0].kind = "gym"; })).toEqual(["Room 116 has an unknown kind: gym"]);
+    expect(problemsOf((d) => { d.floors[0].rooms[0].kind = "lab"; })).toEqual([]);
+  });
+
+  it("checks a link's outline and door when it has them", () => {
+    expect(problemsOf((d) => { d.floors[0].links[0].outline = [[0, 0], [1, 1]]; })).toEqual(["Stairs A has a bad outline on Floor 1"]);
+    expect(problemsOf((d) => { d.floors[0].links[0].door = [1]; })).toEqual(["Stairs A has a bad door on Floor 1"]);
+    expect(problemsOf((d) => { Object.assign(d.floors[0].links[0], { outline: [[0, 16], [4, 16], [4, 22], [0, 22]], door: [5, 16] }); })).toEqual([]);
+  });
+
   it("finds landmarks with no name or place", () => {
     expect(problemsOf((d) => { d.floors[0].landmarks[0].at = null; })).toEqual(["Landmark Vending machines has no place"]);
     expect(problemsOf((d) => { d.floors[0].landmarks[0].name = ""; })).toEqual(["A landmark on Floor 1 has no name"]);

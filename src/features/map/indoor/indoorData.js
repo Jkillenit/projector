@@ -7,6 +7,9 @@ const ON_WALK_METERS = 0.5;
 // A bare file name in the indoor folder: no folders, so a file can never point outside it (#70).
 export const PHOTO_FILE = /^[\w-]+\.(jpe?g|png|webp|svg)$/i;
 
+/** What a room is used for. It decides the furniture in the 3D walk. Optional in the file. */
+export const ROOM_KINDS = ["classroom", "lecture", "lab", "office", "restroom", "storage"];
+
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const isRing = (r) => Array.isArray(r) && r.length >= 3 && r.every(isPoint);
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -59,6 +62,7 @@ export function checkIndoor(data) {
       roomIds.add(room.id);
       if (!isRing(room.outline)) say(`${label} has no outline`);
       if (!isPoint(room.door)) say(`${label} has no door`);
+      if (room.kind !== undefined && !ROOM_KINDS.includes(room.kind)) say(`${label} has an unknown kind: ${room.kind}`);
     }
 
     for (const e of list(floor?.entrances)) {
@@ -73,6 +77,8 @@ export function checkIndoor(data) {
       if (link?.kind !== "stairs" && link?.kind !== "elevator") say(`${label} is not stairs or an elevator`);
       if (!isPoint(link?.at)) say(`${label} has no place on ${where}`);
       else if (!onWalk(link.at, walk)) say(`${label} is not on a walk line on ${where}`);
+      if (link?.outline !== undefined && !isRing(link.outline)) say(`${label} has a bad outline on ${where}`);
+      if (link?.door !== undefined && !isPoint(link.door)) say(`${label} has a bad door on ${where}`);
       const seen = links.get(link?.id) || { label, floors: 0 };
       seen.floors++;
       links.set(link?.id, seen);
