@@ -1,12 +1,14 @@
 // The 3D scene of the walk (#67): the inside of the building (walls with doorways, furnished rooms, stairs and an elevator),
 // a person who walks the route, and a camera that follows them. Walkthrough.jsx drives it.
 import { toCampus } from "../indoor/indoorData.js";
-import { poseAt } from "./walkPath.js";
+import { floorY, poseAt, SPREAD } from "./walkPath.js";
 import { createStage, token } from "./stage.js";
 import { textureCanvas, TILE, worldUV } from "./textures.js";
 import { wallRuns } from "./walls.js";
+import { ringArea } from "./extrude.js";
 import { furnish, kindOf } from "./furnish.js";
 import { blocking, chasePose } from "./chase.js";
+import { labelBox, thinLabels } from "./labels.js";
 import { isReducedMotion } from "../../../shell/motion.js";
 
 /** Meters the walk starts outside the door. */
@@ -22,6 +24,9 @@ const MAX_STEP_MS = 6000;
 const FOLLOW = 0.12; // how much of the way to its place the camera moves each frame
 const HANDS_OFF_MS = 2000; // after a drag, the camera eases back behind the walker
 const FADED = 0.15; // opacity of a wall between the camera and the walker
+const GHOST = 0.35; // whole building view: floors the walker is not on
+const FAINT = 0.12; // follow view: the floor under the walker's
+const EASE = 0.15; // how fast floors pull apart or close up, per frame
 const RISER = 0.18;
 const TREAD = 0.28;
 
@@ -70,11 +75,12 @@ const PROPS = [
 
 /**
  * The building's floors, the goal room, the walker and the camera.
- * Returns { setLine(line, rides), goTo(s, done), arrive(on), dispose() }. line comes from walkLine with spread 1 and lift 0,
- * rides from transitions (the walker is out of sight while riding stairs or an elevator).
+ * Returns { setLine(line, rides), goTo(s, done), arrive(on), setView(view, { focus }), dispose() }. line comes from walkLine
+ * with spread 1 and lift 0, rides from transitions (the walker is out of sight while riding stairs or an elevator).
+ * onRide(ride | null) hears when a ride starts and ends.
  */
-export function setup(three, host, { indoor, roomId }) {
-  const stage = createStage(three, host, { near: 0.1, far: 3000, theme: () => theme(), overlay: () => {} });
+export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
+  const stage = createStage(three, host, { near: 0.1, far: 3000, theme: () => theme(), overlay: (size) => thinRooms(size) });
   const { THREE, camera, controls, render, add, solid } = stage;
   controls.minDistance = 2;
   controls.maxDistance = 400;
@@ -94,6 +100,8 @@ export function setup(three, host, { indoor, roomId }) {
   const mat = {
     wall: lambert(),
     faded: lambert(see(FADED)),
+    ghost: lambert(see(GHOST)),
+    faint: lambert(see(FAINT)),
     glass: lambert({ ...see(0.3), side: THREE.DoubleSide }),
     hall: lambert({ map: texture("tile") }),
     carpet: lambert({ map: texture("carpet") }),
@@ -109,7 +117,7 @@ export function setup(three, host, { indoor, roomId }) {
     marker: lambert(),
   };
   function theme() {
-    for (const k of ["wall", "faded"]) mat[k].color.set(token("--walk-wall"));
+    for (const k of ["wall", "faded", "ghost", "faint"]) mat[k].color.set(token("--walk-wall"));
     mat.glass.color.set(token("--walk-glass"));
     mat.hall.color.set(token("--walk-hall"));
     mat.carpet.color.set(token("--walk-carpet"));
@@ -185,6 +193,7 @@ export function setup(three, host, { indoor, roomId }) {
   const M = 40;
   const lawn = add(ground([[x0 - M, z0 - M], [x1 + M, z0 - M], [x1 + M, z1 + M], [x0 - M, z1 + M]], 0.1, "grass", mat.grass));
   lawn.position.y = -0.4;
+  const [cx, cz] = [(x0 + x1) / 2, (z0 + z1) / 2];
 
   const levels = indoor.floors.map((f) => f.level).sort((a, b) => a - b);
   let goalTag = null; // set while the floors are built
@@ -195,6 +204,7 @@ export function setup(three, host, { indoor, roomId }) {
     const ring = floor.outline.map(P);
     const runs = []; // { a, b, meshes } in campus meters, for fading the ones in the way
     const labels = [];
+    const roomTags = []; // shown in the whole building view, thinned so they never overlap
     const slab = ground(ring, 0.3, "tile", mat.hall);
     slab.position.y = -0.3;
     group.add(slab);
@@ -206,13 +216,19 @@ export function setup(three, host, { indoor, roomId }) {
       const f = ground(r, 0.02, soft ? "carpet" : "tile", soft ? mat.carpet : mat.hall);
       f.position.y = 0.005;
       group.add(f);
-      if (String(room.id).toUpperCase() === String(roomId).toUpperCase()) {
+      const [rx, rz] = middle(r);
+      if (String(room.id).toUpperCase() !== String(roomId).toUpperCase()) {
+        const tag = label(kindOf(room) === "restroom" ? "Restroom" : room.name || `Room ${room.id}`, "walk-room");
+        tag.obj.position.set(rx, WALL_H + 0.3, rz);
+        tag.obj.visible = false;
+        group.add(tag.obj);
+        roomTags.push({ obj: tag.obj, name: tag.el.textContent, rank: ringArea(r) });
+      } else {
         const glow = new THREE.Mesh(solid([r], 0.02), mat.goal);
         glow.position.y = 0.03;
         group.add(glow);
         const tag = label(room.name || `Room ${room.id}`, "walk-goal");
-        const [gx, gz] = middle(r);
-        tag.obj.position.set(gx, WALL_H + 0.8, gz);
+        tag.obj.position.set(rx, WALL_H + 0.8, rz);
         group.add(tag.obj);
         labels.push(tag.obj);
         goalTag = tag.el;
@@ -329,7 +345,8 @@ export function setup(three, host, { indoor, roomId }) {
     floorTag.obj.position.set(lx - 4, 0.5, lz + 2);
     group.add(floorTag.obj);
     labels.push(floorTag.obj);
-    return { level: floor.level, group, runs, labels, floorTag };
+    group.traverse((o) => { if (o.isMesh) o.userData.base = o.material; }); // ghosting and fading swap materials, then put these back
+    return { level: floor.level, group, runs, labels, roomTags, floorTag, look: null };
   }
 
   /** A straight flight of steps in the stairwell, from this floor to the next, starting by the door. */
@@ -382,13 +399,22 @@ export function setup(three, host, { indoor, roomId }) {
   let s = 0;
   let move = null; // { from, to, t0, ms, done }
   let spread = 1;
+  let view = "follow";
+  let focus = false; // the whole building view centers on the walker (Where am I?)
+  let settling = false; // the whole building view moves the camera into place, then leaves it to you
+  let lastRide = null;
+  let walkerAt = null;
   let touching = false;
   let touched = 0;
-  controls.addEventListener("start", () => { touching = true; });
+  controls.addEventListener("start", () => { touching = true; settling = false; });
   controls.addEventListener("end", () => { touching = false; touched = performance.now(); });
 
+  const youAreHere = label("You are here", "walk-here is-on");
+  add(youAreHere.obj);
+  const north = label("North", "walk-floor");
+  add(north.obj);
+
   const lift = (p, up = 0) => [p[0], p[1] * spread + up, p[2]];
-  const riding = () => rides.some((r) => s > r.s0 + 0.01 && s < r.s1 - 0.01);
 
   function buildRoute() {
     if (route) {
@@ -398,55 +424,110 @@ export function setup(three, host, { indoor, roomId }) {
     }
     if (!line || line.points.length < 2) return;
     const curve = new THREE.CurvePath();
-    line.points.slice(1).forEach((p, i) => curve.add(new THREE.LineCurve3(new THREE.Vector3(...lift(line.points[i], 0.05)), new THREE.Vector3(...lift(p, 0.05)))));
+    const up = (p) => new THREE.Vector3(p[0], p[1] + 0.05, p[2]); // at spread 1; scale.y spreads it with the floors
+    line.points.slice(1).forEach((p, i) => curve.add(new THREE.LineCurve3(up(line.points[i]), up(p))));
     const segments = Math.max(8, Math.ceil(line.total * 2));
     route = new THREE.Mesh(new THREE.TubeGeometry(curve, segments, 0.06, 6), mat.route);
     route.userData = { segments, perSegment: 6 * 6 };
     stage.scene.add(route);
   }
 
-  /** Place everything for distance s and the camera behind it. snap skips the camera's easing. */
+  /** A floor's look: full, ghost (see through), faint (barely there) or hidden. */
+  const setLook = (f, look) => {
+    if (f.look === look) return;
+    f.look = look;
+    f.group.visible = look !== "hidden";
+    const m = look === "ghost" ? mat.ghost : look === "faint" ? mat.faint : null;
+    f.group.traverse((o) => { if (o.isMesh) o.material = m || o.userData.base; });
+  };
+
+  /** Where the camera goes in the whole building view: the stack from the south, or close in on the walker. */
+  const buildingPose = () => {
+    const span = Math.max(x1 - x0, z1 - z0);
+    const target = focus && walkerAt ? walkerAt : [cx, floorY(levels.at(-1), indoor, SPREAD) / 2, cz];
+    const d = focus ? span * 0.7 : span * 1.5;
+    return { position: [target[0], target[1] + d * 1.1, target[2] + d], target };
+  };
+
+  /** Place everything for distance s and move the camera. snap skips all easing. */
   function place(snap = false) {
+    const k = snap || isReducedMotion() ? 1 : null;
+    const wantSpread = view === "building" ? SPREAD : 1;
+    spread += (wantSpread - spread) * (k ?? EASE);
+    if (Math.abs(wantSpread - spread) < 0.001) spread = wantSpread;
+    for (const f of floors) f.group.position.y = floorY(f.level, indoor, spread);
+
     const pose = line ? poseAt(line, s) : null;
     const at = pose ? lift(pose.at) : null;
+    walkerAt = at;
+    const ride = (pose && rides.find((r) => s > r.s0 + 0.01 && s < r.s1 - 0.01)) || null;
+    if (ride !== lastRide) {
+      lastRide = ride;
+      onRide(ride);
+    }
     const walker = person?.object || ball;
-    walker.visible = !!pose && !riding();
+    walker.visible = !!pose && !ride;
     if (pose) {
       walker.position.set(at[0], at[1] + (person ? 0 : 1), at[2]);
       walker.rotation.y = -pose.heading;
     }
     if (route) {
-      // From the walker to the next stairs or elevator: the rest is on another floor.
+      // Follow: from the walker to the next stairs or elevator, since the rest is on another floor. Whole building: all of it.
       const { segments, perSegment } = route.userData;
-      const end = riding() ? s : rides.find((r) => r.s0 >= s)?.s0 ?? line.total;
+      const end = view === "building" ? line.total : ride ? s : rides.find((r) => r.s0 >= s)?.s0 ?? line.total;
       const index = (d) => Math.floor((d / (line.total || 1)) * segments) * perSegment;
       route.geometry.setDrawRange(index(s), Math.max(0, index(end) - index(s)));
+      route.scale.y = spread;
     }
 
-    // Only the walker's floor shows in the follow view.
+    // Follow: the walker's floor, and the one under it faintly. Whole building: every floor, the walker's solid, the rest see through.
     const level = pose?.floor ?? levels[0];
+    const below = levels[levels.indexOf(level) - 1];
     for (const f of floors) {
-      f.group.visible = f.level === level;
-      for (const l of f.labels) l.visible = f.group.visible && l !== f.floorTag.obj;
+      setLook(f, f.level === level ? "full" : view === "building" ? "ghost" : f.level === below ? "faint" : "hidden");
+      for (const l of f.labels) l.visible = f.group.visible && (l !== f.floorTag.obj || view === "building");
+      if (view !== "building" || f.level !== level) for (const t of f.roomTags) t.obj.visible = false;
     }
+    youAreHere.obj.visible = view === "building" && walker.visible;
+    if (at) youAreHere.obj.position.set(at[0], at[1] + 2.4, at[2]);
+    north.obj.visible = view === "building";
+    north.obj.position.set(cx, floorY(levels.at(-1), indoor, spread) + WALL_H + 1, z0 - 1); // above the top floor's north edge (campus north is -z)
 
-    if (pose && !touching && performance.now() - touched > HANDS_OFF_MS) {
+    if (view === "follow" && pose && !touching && performance.now() - touched > HANDS_OFF_MS) {
       const want = chasePose({ at, heading: pose.heading });
-      const k = snap || isReducedMotion() ? 1 : FOLLOW;
-      camera.position.lerp(new THREE.Vector3(...want.position), k);
-      controls.target.lerp(new THREE.Vector3(...want.target), k);
+      camera.position.lerp(new THREE.Vector3(...want.position), k ?? FOLLOW);
+      controls.target.lerp(new THREE.Vector3(...want.target), k ?? FOLLOW);
       controls.update();
     }
+    if (view === "building" && (settling || snap)) {
+      const want = buildingPose();
+      const [p, t] = [new THREE.Vector3(...want.position), new THREE.Vector3(...want.target)];
+      camera.position.lerp(p, k ?? FOLLOW);
+      controls.target.lerp(t, k ?? FOLLOW);
+      controls.update();
+      if (camera.position.distanceTo(p) < 0.3 && spread === SPREAD) settling = false;
+    }
 
-    // Walls between the camera and the walker fade, so the walker never hides behind one.
-    const here = floors.find((f) => f.level === level);
-    const hide = pose ? blocking(here.runs, camera.position.toArray(), at) : new Set();
-    here.runs.forEach((r, i) => {
-      for (const m of r.meshes) {
-        if (m.material === mat.glass) continue;
-        m.material = hide.has(i) ? mat.faded : mat.wall;
-      }
+    // Follow: walls between the camera and the walker fade, so the walker never hides behind one.
+    const floor = floors.find((f) => f.level === level);
+    const hide = pose && view === "follow" ? blocking(floor.runs, camera.position.toArray(), at) : new Set();
+    floor.runs.forEach((r, i) => {
+      for (const m of r.meshes) if (m.userData.base !== mat.glass) m.material = hide.has(i) ? mat.faded : m.userData.base;
     });
+  }
+
+  /** Whole building view: names of the rooms on the walker's floor, as many as fit without overlapping. */
+  function thinRooms({ w, h }) {
+    if (view !== "building") return;
+    const floor = floors.find((f) => f.look === "full");
+    if (!floor) return;
+    const v = new THREE.Vector3();
+    const items = floor.roomTags.map((t, i) => {
+      t.obj.getWorldPosition(v).project(camera);
+      return { id: i, rank: t.rank, box: labelBox(t.name, ((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h) };
+    });
+    const show = thinLabels(items, [], { w, h });
+    floor.roomTags.forEach((t, i) => { t.obj.visible = show.has(i); });
   }
 
   // One loop: moves the walker, plays its walk, eases the camera, draws.
@@ -467,14 +548,13 @@ export function setup(three, host, { indoor, roomId }) {
         done?.();
       }
     }
-    person?.walk(speed > 0 && !riding());
+    person?.walk(speed > 0 && !lastRide);
     person?.update(isReducedMotion() ? 0 : dt, speed || undefined);
     place();
     render();
   };
 
   // Before a route: look at the whole building from the south.
-  const [cx, cz] = middle(all);
   const span = Math.max(x1 - x0, z1 - z0);
   controls.target.set(cx, 0, cz);
   camera.position.set(cx, span * 0.9, cz + span * 0.9);
@@ -490,6 +570,14 @@ export function setup(three, host, { indoor, roomId }) {
       s = 0;
       buildRoute();
       place(true);
+    },
+    /** "follow" or "building". focus: the whole building view centers on the walker (Where am I?). */
+    setView(next, { focus: onWalker = false } = {}) {
+      view = next;
+      focus = onWalker;
+      settling = true;
+      touched = 0; // back in Follow, the camera goes behind the walker right away
+      if (isReducedMotion()) place(true);
     },
     /** The goal's name pulses once you get there. */
     arrive(on) {

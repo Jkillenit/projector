@@ -6,10 +6,12 @@ import { feet, steps as stepsOf } from "../indoor/steps.js";
 import { fromOutside, transitions, walkLine } from "./walkPath.js";
 import { hasWebGL, loadThree, NO_LOAD, NO_WEBGL } from "./stage.js";
 import { OUTSIDE, setup } from "./walkScene.js";
+import { viewFrom } from "./walkView.js";
 
 const PAUSE_MS = 700; // between steps while playing
 const READ_MS = 2500; // between steps while playing with steps only, time to read
-const STEPS_ONLY = "studyHub.v2.prefs.walkStepsOnly";
+const STEPS_ONLY = "studyHub.v2.prefs.walkStepsOnly"; // older choice, read once by viewFrom
+const VIEW = "studyHub.v2.prefs.walkView";
 
 /** The photo for the current step (#70): from the indoor folder in Live mode, Demo Hall's drawings in Demo mode. */
 function StepPhoto({ photo }) {
@@ -56,12 +58,19 @@ export function Walkthrough({ indoor, roomId, onClose }) {
   const [ready, setReady] = useState(false);
   const [note, setNote] = useState("");
   const [noGL] = useState(() => !hasWebGL());
-  const [picked, setPicked] = useState(() => loadJson(STEPS_ONLY, false) === true);
-  const stepsOnly = picked || noGL || !!note;
+  const [view, setView] = useState(() => viewFrom(loadJson(VIEW, null), loadJson(STEPS_ONLY, false)));
+  const stepsOnly = view === "steps" || noGL || !!note;
+  const focusWalker = useRef(false); // Where am I? centers the whole building view on the walker, once
   const pickView = (v) => {
-    setPicked(v === "steps");
-    saveJson(STEPS_ONLY, v === "steps");
+    setView(v);
+    saveJson(VIEW, v);
   };
+  const whereAmI = () => {
+    focusWalker.current = true;
+    if (view === "building") scene.current?.setView("building", { focus: true });
+    else setView("building"); // not saved: next time opens in the view you picked
+  };
+  const [ride, setRide] = useState(null);
 
   useEffect(() => {
     let gone = false;
@@ -70,7 +79,7 @@ export function Walkthrough({ indoor, roomId, onClose }) {
     loadThree({ gltf: true })
       .then((three) => {
         if (gone) return;
-        scene.current = setup(three, host.current, { indoor, roomId });
+        scene.current = setup(three, host.current, { indoor, roomId, onRide: setRide });
         setReady(true);
       })
       .catch((err) => {
@@ -81,6 +90,7 @@ export function Walkthrough({ indoor, roomId, onClose }) {
       gone = true;
       scene.current?.dispose();
       scene.current = null;
+      setRide(null);
     };
     // stepsOnly is in the deps: switching back to 3D builds the scene again.
   }, [indoor, roomId, stepsOnly]);
@@ -93,6 +103,11 @@ export function Walkthrough({ indoor, roomId, onClose }) {
   useEffect(() => {
     if (ready) scene.current?.setLine(line, rides);
   }, [ready, line, rides]);
+  useEffect(() => {
+    if (!ready || view === "steps") return;
+    scene.current?.setView(view, { focus: focusWalker.current });
+    focusWalker.current = false;
+  }, [ready, view]);
 
   // Move to the current step; while playing, go on to the next one. Steps only has no marker, so it just waits.
   useEffect(() => {
@@ -120,7 +135,10 @@ export function Walkthrough({ indoor, roomId, onClose }) {
   const entrances = indoor.floors.flatMap((f) => f.entrances || []);
   const arrived = at === last && !playing && last > 0;
   const level = list[at]?.points.at(-1)?.floor;
-  const floorName = indoor.floors.find((f) => f.level === level)?.name || (level != null ? `Floor ${level}` : "");
+  const nameOf = (lv) => indoor.floors.find((f) => f.level === lv)?.name || (lv != null ? `Floor ${lv}` : "");
+  const floorName = nameOf(level);
+  // Same words as the steps: "the elevator" unless it has its own name.
+  const rideText = ride && `Taking ${ride.name && ride.name.toLowerCase() !== ride.kind ? ride.name : `the ${ride.kind}`} ${ride.toFloor > ride.fromFloor ? "up" : "down"} to ${nameOf(ride.toFloor)}`;
 
   useEffect(() => {
     if (ready) scene.current?.arrive(arrived);
@@ -133,6 +151,7 @@ export function Walkthrough({ indoor, roomId, onClose }) {
           <div ref={host} className="map-3d" tabIndex={0} role="application" aria-label={`3D walk to ${room} in ${indoor.name}. Drag to turn, scroll to zoom.`}>
             {ready ? null : <p className="map-3d-wait t-small t-muted">Loading 3D…</p>}
           </div>
+          {rideText ? <div className="walk-ride"><p role="status">{rideText}</p></div> : null}
         </div>
       )}
 
@@ -165,6 +184,7 @@ export function Walkthrough({ indoor, roomId, onClose }) {
                 )}
                 <Button size="sm" aria-label="Next step" disabled={at >= last} onClick={() => jump(at + 1)}>Next</Button>
               </div>
+              {!stepsOnly && view === "follow" ? <Button size="sm" onClick={whereAmI}>Where am I?</Button> : null}
             </div>
             <StepPhoto photo={list[at]?.photo} />
             <ol className="walk-steps">
@@ -190,7 +210,7 @@ export function Walkthrough({ indoor, roomId, onClose }) {
           {noGL || note ? (
             <p className="t-small t-muted" role="status">{note || `${NO_WEBGL} Here are the steps.`}</p>
           ) : (
-            <Segmented label="View" options={[["3d", "3D"], ["steps", "Steps only"]]} value={picked ? "steps" : "3d"} onChange={pickView} />
+            <Segmented label="View" options={[["follow", "Follow"], ["building", "Whole building"], ["steps", "Steps only"]]} value={view} onChange={pickView} />
           )}
         </div>
       </Card>
