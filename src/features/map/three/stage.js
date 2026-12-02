@@ -2,6 +2,7 @@
 // shapes from extrude.js, colors from our tokens, and clean up. Used by Campus3D and Walkthrough.
 import { extrudeRings } from "./extrude.js";
 import { deviceTier, shadowBox, SUN } from "./quality.js";
+import { IDLE, keep, perfLine, summarize } from "./perf.js";
 
 const SHADOW_MAP = 4096; // shadow pixels per side
 const SUN_FAR = 2000; // how far up the sun's shadow camera stands, meters
@@ -27,15 +28,43 @@ export const loadThree = ({ gltf = false } = {}) =>
     gltf ? import("three/addons/loaders/GLTFLoader.js") : {},
   ]).then(([THREE, { OrbitControls }, { CSS2DRenderer, CSS2DObject }, { GLTFLoader }]) => ({ THREE, OrbitControls, CSS2DRenderer, CSS2DObject, GLTFLoader }));
 
+// The phone check (#129): with ?perf in the address (#/map?perf=1), a line over the map shows the tier, frame rate
+// and draw time. Off for everyone else. Shows nothing about the student.
+export function perfMeter(host) {
+  if (!new URLSearchParams(window.location.hash.split("?")[1] || "").has("perf")) return null;
+  const line = document.createElement("p");
+  line.className = "map-perf";
+  line.setAttribute("aria-hidden", "true");
+  host.parentElement.appendChild(line);
+  let [draws, frames, last, loop, shown, tier] = [[], [], 0, 0, 0, ""];
+  const show = () => { line.textContent = perfLine(summarize(draws, frames), tier); };
+  // Count real screen frames while the map moves, not draws: a slow finger sends fewer moves than the screen could show.
+  const tick = (t) => {
+    frames = keep(frames, t);
+    if (t - shown > 500) { shown = t; show(); }
+    loop = t - last < IDLE ? requestAnimationFrame(tick) : 0;
+  };
+  return {
+    start(t) { tier = t; show(); },
+    draw(at, ms) {
+      draws = keep(draws, ms);
+      last = at;
+      loop ||= requestAnimationFrame(tick);
+    },
+    remove() { cancelAnimationFrame(loop); line.remove(); },
+  };
+}
+
 export const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
 
 /**
  * A 3D stage in host. theme() is called now and whenever the theme changes, so colors follow our tokens.
  * Pass overlay(size) to get an HTML layer over the scene (CSS2DObjects): it runs before each draw of that layer.
  * Pass onDraw(at, ms) to hear when each draw started and how long it took (#129, the ?perf readout).
+ * shadows: real shadows on the High tier (default: outdoors only).
  * Returns { THREE, scene, camera, controls, render, add, geometry, solid, tier, dispose }.
  */
-export function createStage({ THREE, OrbitControls, CSS2DRenderer }, host, { near = 1, far = 12000, theme = () => {}, overlay = null, outdoor = false, onDraw = null } = {}) {
+export function createStage({ THREE, OrbitControls, CSS2DRenderer }, host, { near = 1, far = 12000, theme = () => {}, overlay = null, outdoor = false, shadows: wantShadows = outdoor, onDraw = null } = {}) {
   const quality = deviceTier();
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(quality.maxPixelRatio, window.devicePixelRatio || 1));
@@ -58,7 +87,7 @@ export function createStage({ THREE, OrbitControls, CSS2DRenderer }, host, { nea
   sun.position.set(...SUN);
   scene.add(sun, sun.target);
   // Real shadows on High: the shadow map follows the view, so it stays sharp at every zoom.
-  const shadows = outdoor && quality.shadows;
+  const shadows = wantShadows && quality.shadows;
   if (shadows) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;

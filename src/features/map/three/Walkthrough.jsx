@@ -148,7 +148,7 @@ export function Walkthrough({ indoor, roomId, onClose }) {
     <div className={`map-body${stepsOnly ? " is-steps" : ""}`}>
       {stepsOnly ? null : (
         <div className="map-frame">
-          <div ref={host} className="map-3d" tabIndex={0} role="application" aria-label={`3D walk to ${room} in ${indoor.name}. Drag to turn, scroll to zoom.`}>
+          <div ref={host} className="map-3d" tabIndex={0} role="application" aria-label={`${view === "building" ? `3D view of all of ${indoor.name}, with the way to ${room}` : `3D walk to ${room} in ${indoor.name}, following you`}. Drag to turn, scroll to zoom.`}>
             {ready ? null : <p className="map-3d-wait t-small t-muted">Loading 3D…</p>}
           </div>
           {rideText ? <div className="walk-ride"><p role="status">{rideText}</p></div> : null}

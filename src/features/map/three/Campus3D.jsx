@@ -9,11 +9,10 @@ import { blend, cameraFrom, clipFor, distanceFor, MODES, poseFor, poseOf, SIZE_R
 import { footprint, labelBox, thinLabels } from "./labels.js";
 import { BRICK, FIELD_LOOKS, fieldCanvas, meanTone, textureCanvas, TILE, worldUV } from "./textures.js";
 import { groundShade, shaded } from "./shade.js";
-import { createStage, hasWebGL, loadThree, NO_LOAD, NO_WEBGL, token } from "./stage.js";
+import { createStage, hasWebGL, loadThree, NO_LOAD, NO_WEBGL, perfMeter, token } from "./stage.js";
 import { fallLeaf, insideOf, placeTrees, seasonOf, seeded } from "./trees.js";
 import { ROOF, roofOf } from "./roofs.js";
 import { shadowOffset } from "./quality.js";
-import { IDLE, keep, perfLine, summarize } from "./perf.js";
 import { seedOf } from "../campusMap.js";
 import { isReducedMotion } from "../../../shell/motion.js";
 
@@ -27,33 +26,6 @@ const FADE = { near: 0.3, far: 1.1 }; // #179: texture detail fades out as a pix
 const MACRO = { grass: 0.09, water: 0.07, asphalt: 0.05, concrete: 0.03 }; // big soft patches on the ground, by texture
 const BASE = { dark: 0.72, height: 7 }; // walls are darker where they meet the ground
 const QUIET = { h: 8, labels: 800 }; // #165: the town outside campus: walls no taller than this (m); names only when the view is this narrow (m)
-
-// The phone check (#129): with ?perf in the address (#/map?perf=1), a line over the map shows the tier, frame rate
-// and draw time. Off for everyone else. Shows nothing about the student.
-function perfMeter(host) {
-  if (!new URLSearchParams(window.location.hash.split("?")[1] || "").has("perf")) return null;
-  const line = document.createElement("p");
-  line.className = "map-perf";
-  line.setAttribute("aria-hidden", "true");
-  host.parentElement.appendChild(line);
-  let [draws, frames, last, loop, shown, tier] = [[], [], 0, 0, 0, ""];
-  const show = () => { line.textContent = perfLine(summarize(draws, frames), tier); };
-  // Count real screen frames while the map moves, not draws: a slow finger sends fewer moves than the screen could show.
-  const tick = (t) => {
-    frames = keep(frames, t);
-    if (t - shown > 500) { shown = t; show(); }
-    loop = t - last < IDLE ? requestAnimationFrame(tick) : 0;
-  };
-  return {
-    start(t) { tier = t; show(); },
-    draw(at, ms) {
-      draws = keep(draws, ms);
-      last = at;
-      loop ||= requestAnimationFrame(tick);
-    },
-    remove() { cancelAnimationFrame(loop); line.remove(); },
-  };
-}
 
 /** Builds the scene once. Returns { setPicked, setPins, setMode, fly, zoom, reset, dispose }. */
 function setup(three, host, { buildings, center, mode: firstMode, nature, onPick }) {

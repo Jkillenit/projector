@@ -2,7 +2,7 @@
 // a person who walks the route, and a camera that follows them. Walkthrough.jsx drives it.
 import { toCampus } from "../indoor/indoorData.js";
 import { floorY, poseAt, SPREAD } from "./walkPath.js";
-import { createStage, token } from "./stage.js";
+import { createStage, perfMeter, token } from "./stage.js";
 import { textureCanvas, TILE, worldUV } from "./textures.js";
 import { wallRuns } from "./walls.js";
 import { ringArea } from "./extrude.js";
@@ -80,7 +80,8 @@ const PROPS = [
  * onRide(ride | null) hears when a ride starts and ends.
  */
 export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
-  const stage = createStage(three, host, { near: 0.1, far: 3000, theme: () => theme(), overlay: (size) => thinRooms(size) });
+  const meter = perfMeter(host); // ?perf in the address: frame rate and draw time over the view (#129)
+  const stage = createStage(three, host, { near: 0.1, far: 3000, shadows: true, theme: () => theme(), overlay: (size) => thinRooms(size), onDraw: meter?.draw });
   const { THREE, camera, controls, render, add, solid } = stage;
   controls.minDistance = 2;
   controls.maxDistance = 400;
@@ -175,13 +176,26 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
     el.textContent = text;
     return { el, obj: new three.CSS2DObject(el) };
   };
-  /** Box parts placed at campus [x, z] facing campus heading h (radians, atan2(dz, dx)). */
-  const pieces = (parts, [x, z], h, group) => {
+  /** Box parts placed at campus [x, z] facing campus heading h (radians, atan2(dz, dx)), collected in batch by part. */
+  const pieces = (parts, [x, z], h, batch) => {
     const [c, s] = [Math.cos(h), Math.sin(h)];
     for (const { size, off, mat: m } of parts) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), mat[m]);
-      mesh.position.set(x + off[0] * c - off[2] * s, off[1], z + off[0] * s + off[2] * c);
-      mesh.rotation.y = -h;
+      const key = `${size}|${m}`;
+      if (!batch.has(key)) batch.set(key, { size, m, at: [] });
+      batch.get(key).at.push([x + off[0] * c - off[2] * s, off[1], z + off[0] * s + off[2] * c, -h]);
+    }
+  };
+  /** One InstancedMesh per part: a classroom of desks is a handful of draws, not hundreds. */
+  const flush = (batch, group) => {
+    const o = new THREE.Object3D();
+    for (const { size, m, at } of batch.values()) {
+      const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(...size), mat[m], at.length);
+      at.forEach(([x, y, z, r], i) => {
+        o.position.set(x, y, z);
+        o.rotation.set(0, r, 0);
+        o.updateMatrix();
+        mesh.setMatrixAt(i, o.matrix);
+      });
       mesh.castShadow = mesh.receiveShadow = true;
       group.add(mesh);
     }
@@ -314,9 +328,10 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
       }
     }
 
-    // Furniture.
+    // Furniture and landmark props, drawn in batches.
+    const batch = new Map();
     for (const room of list(floor.rooms)) {
-      for (const item of furnish(room)) pieces(PARTS[item.type], P(item.at), item.heading + rot, group);
+      for (const item of furnish(room)) pieces(PARTS[item.type], P(item.at), item.heading + rot, batch);
     }
 
     // Landmarks: a prop facing the nearest hall, or a hanging sign.
@@ -331,7 +346,7 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
         })
         .sort((p, q) => Math.hypot(p[0] - mark.at[0], p[1] - mark.at[1]) - Math.hypot(q[0] - mark.at[0], q[1] - mark.at[1]))[0];
       const h = near ? Math.atan2(near[1] - mark.at[1], near[0] - mark.at[0]) + rot : 0;
-      if (prop) pieces(prop, P(mark.at), h, group);
+      if (prop) pieces(prop, P(mark.at), h, batch);
       else {
         const s = sign(mark.name, 1.2, 0.3);
         const [x, z] = P(mark.at);
@@ -339,6 +354,8 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
         group.add(s);
       }
     }
+
+    flush(batch, group);
 
     const floorTag = label(floor.name || `Floor ${floor.level}`, "walk-floor");
     const [lx, lz] = ring.reduce((a, p) => (p[0] - p[1] < a[0] - a[1] ? p : a)); // front left corner from the south
@@ -560,6 +577,7 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
   camera.position.set(cx, span * 0.9, cz + span * 0.9);
   controls.update();
   stage.start();
+  meter?.start(stage.tier);
   frame = requestAnimationFrame(loop);
 
   return {
@@ -603,6 +621,7 @@ export function setup(three, host, { indoor, roomId, onRide = () => {} }) {
       route?.geometry.dispose();
       for (const m of Object.values(mat)) m.dispose();
       for (const t of textures) t.dispose();
+      meter?.remove();
       stage.dispose();
     },
   };
