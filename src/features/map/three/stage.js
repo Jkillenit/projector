@@ -18,11 +18,14 @@ export function hasWebGL() {
   }
 }
 
-/** three, its camera controls and its HTML label layer, loaded only when a 3D view opens (#53). */
-export const loadThree = () =>
-  Promise.all([import("three"), import("three/addons/controls/OrbitControls.js"), import("three/addons/renderers/CSS2DRenderer.js")]).then(
-    ([THREE, { OrbitControls }, { CSS2DRenderer, CSS2DObject }]) => ({ THREE, OrbitControls, CSS2DRenderer, CSS2DObject }),
-  );
+/** three, its camera controls and its HTML label layer, loaded only when a 3D view opens (#53). gltf: true adds GLTFLoader (the walk's person). */
+export const loadThree = ({ gltf = false } = {}) =>
+  Promise.all([
+    import("three"),
+    import("three/addons/controls/OrbitControls.js"),
+    import("three/addons/renderers/CSS2DRenderer.js"),
+    gltf ? import("three/addons/loaders/GLTFLoader.js") : {},
+  ]).then(([THREE, { OrbitControls }, { CSS2DRenderer, CSS2DObject }, { GLTFLoader }]) => ({ THREE, OrbitControls, CSS2DRenderer, CSS2DObject, GLTFLoader }));
 
 export const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
 
